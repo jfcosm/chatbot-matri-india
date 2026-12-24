@@ -31,8 +31,8 @@ export function getMasterDocument() {
 
 export function getOfflineMasterDocument() {
   const doc = getMasterDocument();
-  const idx = doc.indexOf('\n## 11.');
-  return idx !== -1 ? doc.slice(0, idx).trim() : doc.trim();
+  const match = doc.match(/\n## \d+\.\s*Prompt de Sistema/i);
+  return match && typeof match.index === 'number' ? doc.slice(0, match.index).trim() : doc.trim();
 }
 
 const TRAVELER_PROFILES = {
@@ -59,6 +59,7 @@ Cuando respondas sobre vuelos, aeropuertos o equipaje, recuerda incluir siempre 
 - Las medidas universales seguras para todo el viaje son: artículo personal 33×25×15 cm / 3 kg, maleta de cabina 55×35×20 cm / 7 kg, y maleta de bodega vuelta 158 cm lineales / 20 kg.
 - Ryanair (FR6342) solo acepta boarding pass digital en su app y su tarifa Plus NO incluye maleta de cabina arriba (requiere Priority & 2 Cabin Bags).
 - No se necesita vacuna de fiebre amarilla para India porque la escala en Bogotá es de 1h 05m sin salir de zona de tránsito internacional (confirmado por escrito por la Embajada de India en Santiago).
+- Además de la e-Visa, es OBLIGATORIO completar la e-Arrival Card gratuita dentro de las 72 horas previas a llegar a India (2–4 ene, en https://indianvisaonline.gov.in/earrival/) usando la dirección del hotel en Maninagar (NO la del salón de la boda).
 
 --- INICIO DOCUMENTO MAESTRO DEL VIAJE ---
 ${doc}
@@ -239,12 +240,26 @@ export const QUICK_CARDS = {
       id: 'matrimonio',
       title: 'Agenda Matrimonio',
       shortTitle: 'Boda',
-      subtitle: 'Manny & Blue · 7 al 10 de enero 2027',
-      prompt: 'Cuéntame la agenda completa del matrimonio de Manny y Blue con horarios y código de vestimenta o colores.',
+      subtitle: 'Manny & Blue · 7–10 ene · Madhur Milan',
+      prompt: 'Cuéntame la agenda completa del matrimonio de Manny y Blue, dirección del recinto y recomendaciones de vestimenta.',
       alerts: [
-        'Confirmar direcciones exactas de cada salón y horarios finales con Manny y Blue en terreno.'
+        '8 y 9 ene confirmados en Madhur Milan Party Plot (20–35 min desde el hotel; sumar 20–30 min por tráfico). NO asumir que el Mehndi del 7 ene es ahí hasta confirmación.',
+        'Ropa india bienvenida pero NO obligatoria; vestir elegante y respetuoso.'
       ],
       items: [
+        {
+          badge: 'Recinto principal · 8 y 9 ene',
+          title: 'Madhur Milan Party Plot',
+          route: 'Vanch Gam Road, Near Express Highway Under Bridge, Near Jay Ambe Fire Works, Ahmedabad, Gujarat 382449',
+          time: 'Haldi, Sangeet (8 ene) y Ceremonia principal (9 ene)',
+          meta: 'Para Uber verificar siempre dirección y código postal 382449.',
+          copyValue: 'Madhur Milan Party Plot, Vanch Gam Road, Near Express Highway Under Bridge, Near Jay Ambe Fire Works, Ahmedabad, Gujarat 382449, India',
+          displayLabel: 'Recinto Boda (mostrar al chofer / Uber)',
+          displayValue: 'Madhur Milan Party Plot, Vanch Gam Road, Near Express Highway Under Bridge, Near Jay Ambe Fire Works, Ahmedabad, Gujarat 382449, India',
+          displaySub: 'Celebraciones principales 8 y 9 ene · 20–35 min desde Maninagar',
+          linkUrl: 'https://madhurmilanpartyplot.com/contact-us/',
+          linkLabel: 'Web del recinto'
+        },
         {
           badge: 'Jueves 7 ene · 14:30',
           title: 'Mehndi Celebration + Dosa Evening',
@@ -289,10 +304,20 @@ export const QUICK_CARDS = {
       subtitle: 'e-Visas aprobadas + Fiebre Amarilla',
       prompt: '¿Qué documentos obligatorios debemos llevar a inmigración en India y cuál es el estado de las visas y vacunas?',
       alerts: [
+        'OBLIGATORIO 72 h antes de India (2–4 ene): completar e-Arrival Card gratuita en indianvisaonline.gov.in/earrival/ usando dirección del hotel en Maninagar.',
         'Fiebre Amarilla: NO requerida (confirmado por escrito por Embajada de India — escala BOG 1h 05m sin salir de tránsito). Llevar captura del correo.',
-        'Llevar ETA impresa + pasaporte (vigencia >6 meses) + Carta de Invitación. Prohibido llevar teléfonos satelitales.'
+        'Llevar ETA impresa + comprobante e-Arrival + pasaporte (>6 meses) + Carta de Invitación. Prohibido teléfonos satelitales.'
       ],
       items: [
+        {
+          badge: 'Trámite 72 h antes · 2–4 ene',
+          title: 'e-Arrival Card oficial de India (gratuita)',
+          route: 'indianvisaonline.gov.in/earrival/',
+          time: 'Completar personalmente entre 2 y 4 ene antes de volar desde Estambul',
+          meta: 'No sustituye la e-Visa. Poner historial real (España/Turquía) y dirección del hotel en Maninagar (NO el salón de la boda).',
+          linkUrl: 'https://indianvisaonline.gov.in/earrival/',
+          linkLabel: 'Abrir formulario e-Arrival'
+        },
         {
           badge: 'GRANTED · Válida 04 abr 2027',
           title: 'Francisco Carle',
@@ -390,6 +415,15 @@ export const QUICK_CARDS = {
           copyValue: '+56934072243',
           linkUrl: 'https://wa.me/56934072243',
           linkLabel: 'Abrir WhatsApp Entel'
+        },
+        {
+          badge: 'India · Emergencias',
+          title: 'Número de Emergencias en India',
+          route: '112',
+          time: 'Emergencias nacionales en toda India (policía / ambulancia / bomberos)',
+          meta: 'Para atención médica no vital, llamar primero a la central del seguro de viaje.',
+          tel: '112',
+          copyValue: '112'
         }
       ]
     }
@@ -441,7 +475,7 @@ export const QUICK_CARDS = {
       badge: 'Vuelo 3 · Rumbo a India',
       title: 'Air Arabia G9322 / G9418 · IST → SHJ → AMD',
       subtitle: 'Sale 14:05 desde IST (NO SAW) · 6 pax · Asientos 25B–E, 26D, 26E',
-      alert: 'Tarifa Basic sin bodega · Carry-on máx. 7 kg (55×40×20 cm) + personal 3 kg (33×25×20 cm).',
+      alert: 'Completar e-Arrival Card (2–4 ene) antes de volar · Tarifa Basic sin bodega (carry-on 7 kg + personal 3 kg).',
       copyValue: '6QC4IP',
       displayLabel: 'PNR Air Arabia Ida (6 pax)',
       displayValue: '6QC4IP',
@@ -545,7 +579,8 @@ export const QUICK_CARDS = {
   ],
   checklist: [
     { id: 'eta-impresa', group: 'Documentación y salud', text: 'Llevar copia impresa de las e-Visas (ETA) de India de cada pasajero' },
-    { id: 'carta-invitacion', group: 'Documentación y salud', text: 'Imprimir y llevar copia digital de la Carta de Invitación de Rajeshkumar Patel' },
+    { id: 'earrival-card', group: 'Documentación y salud', text: 'Completar la e-Arrival Card gratuita de India 72 h antes (2–4 ene) y guardar comprobante offline' },
+    { id: 'carta-invitacion', group: 'Documentación y salud', text: 'Imprimir y llevar copia digital de la Carta de Invitación de Rajeshkumar Patel (ya disponible en Docs)' },
     { id: 'correo-embajada', group: 'Documentación y salud', text: 'Guardar captura del correo de la Embajada de India (exención Fiebre Amarilla)' },
     { id: 'pasaportes', group: 'Documentación y salud', text: 'Verificar pasaportes físicos (vigencia >6 meses) — obligatorios también para Airbnb Roma' },
     { id: 'vacuna-srp', group: 'Documentación y salud', text: 'Confirmar vacuna Tres Vírica (SRP) de Francisco en CESFAM Las Compañías' },
@@ -554,7 +589,8 @@ export const QUICK_CARDS = {
     { id: 'priority-ryanair', group: 'Vuelos y equipaje', text: 'Definir/comprar Priority & 2 Cabin Bags en Ryanair si vuelven con carry-on arriba' },
     { id: 'medidas-ida', group: 'Vuelos y equipaje', text: 'Validar equipaje de ida: carry-on ≤ 55×35×20 cm (7 kg) + personal ≤ 33×25×15 cm (3 kg)' },
     { id: 'roaming-esim', group: 'Conectividad y reglas', text: 'Activar Roaming Entel o eSIM (Airalo/Holafly) y guardar contactos de soporte Entel' },
-    { id: 'no-satelital', group: 'Conectividad y reglas', text: 'Recordar prohibición estricta de ingresar teléfonos satelitales a India' }
+    { id: 'adaptador-apps', group: 'Conectividad y reglas', text: 'Llevar adaptador universal (India usa 230V tipos C/D/M) + descargar mapa offline de Ahmedabad y Uber' },
+    { id: 'no-satelital', group: 'Conectividad y reglas', text: 'Recordar prohibición estricta de ingresar teléfonos satelitales a India (y regulación restrictiva de alcohol en Gujarat)' }
   ],
   pendientes: [
     {
@@ -570,8 +606,8 @@ export const QUICK_CARDS = {
       detail: 'El código capturado (2JEYCA) corresponde al ticket de Claudio; verificar el PNR familiar y que indique tarifa BNDL (20 kg).'
     },
     {
-      title: 'Salones del matrimonio (7–10 ene) y e-Visas de Claudio y Rocío',
-      detail: 'Confirmar direcciones exactas de cada salón con Manny y Blue, y cargar ETAs de Claudio/Rocío si confirman viaje a India.'
+      title: 'Lugar del Mehndi (7 ene), horarios finales del matrimonio y e-Visas Claudio/Rocío',
+      detail: 'Madhur Milan Party Plot ya está confirmado para 8 y 9 ene; falta confirmar lugar del Mehndi (7 ene), horarios exactos y ETAs de Claudio/Rocío si viajan a India.'
     }
   ],
   smartPatterns: {
@@ -593,6 +629,12 @@ export const QUICK_CARDS = {
         label: 'Hotel Ahmedabad',
         value: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
         sub: 'Rajeshkumar Patel: +91 70487 89150'
+      },
+      {
+        keywords: ['madhur milan', 'vanch gam', '382449'],
+        label: 'Madhur Milan (Boda)',
+        value: 'Madhur Milan Party Plot, Vanch Gam Road, Near Express Highway Under Bridge, Near Jay Ambe Fire Works, Ahmedabad, Gujarat 382449, India',
+        sub: 'Celebraciones principales 8 y 9 ene · 20–35 min desde Maninagar'
       },
       {
         keywords: ['monte del gallo', 'gallo hill', '00165 roma'],
@@ -689,6 +731,37 @@ export const QUICK_CARDS = {
         '- **Entel Plan Libre con Roaming (15 GB c/u):** $59.980 CLP tarifa lista (baja con *Te Sumo*).\n' +
         '- **Entel Bolsas Roaming 5 GB c/u:** $69.980 CLP total.\n' +
         '- **Holafly Plan Light 25 GB c/u:** ~$101.400 CLP total.'
+    },
+    {
+      id: 'earrival',
+      pattern: '(e.?arrival|earrival|formulario\\s*de\\s*entrada|tarjeta\\s*de\\s*llegada)',
+      answer:
+        '### e-Arrival Card de India (Obligatoria y Gratuita)\n\n' +
+        '- **Cuándo hacerla:** dentro de las **72 horas anteriores a llegar a India** (entre el **2 y el 4 de enero de 2027**, antes de volar desde Estambul).\n' +
+        '- **Dónde:** solo en el portal oficial [indianvisaonline.gov.in/earrival/](https://indianvisaonline.gov.in/earrival/).\n' +
+        '- **Qué pide:** pasaporte, nacionalidad, fecha de llegada, propósito del viaje, **historial real de países/escalas** (incluir España y Turquía) y **dirección del primer hotel en India**: `LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India` *(NO poner la dirección del salón de la boda)*.\n' +
+        '- **Importante:** NO sustituye la e-Visa; cada persona debe completarla y guardar el comprobante offline.'
+    },
+    {
+      id: 'madhur_milan',
+      pattern: '(madhur|milan|salon|salones|recinto|party\\s*plot|donde\\s*es\\s*la\\s*boda|lugar\\s*de\\s*la\\s*boda)',
+      answer:
+        '### Recinto del Matrimonio: Madhur Milan Party Plot\n\n' +
+        '- **Dirección confirmada (8 y 9 de enero — Haldi, Sangeet y Ceremonia):** `Vanch Gam Road, Near Express Highway Under Bridge, Near Jay Ambe Fire Works, Ahmedabad, Gujarat 382449, India`.\n' +
+        '- **Traslado desde el hotel (Maninagar):** ~**20–35 min** en auto/Uber (sumar **20–30 min extra** de margen por tráfico de tarde/noche; verificar código postal `382449` en Uber).\n' +
+        '- **Importante sobre el 7 de enero:** NO dar por confirmado que el **Mehndi** sea en Madhur Milan hasta confirmación de los novios.'
+    },
+    {
+      id: 'guia_ahmedabad',
+      pattern: '(rupia|rupias|\\binr\\b|dinero|efectivo|cajero|atm|upi|uber|enchufe|enchufes|voltaje|adaptador|alcohol|templo|templos|agua|hielo|perros|monos|zomato|swiggy|uttarayan|diferencia\\s*horaria|hora\\s*en\\s*chile)',
+      answer:
+        '### Guía Práctica en Ahmedabad (Blue & Manny)\n\n' +
+        '- **Dinero y Rupias (INR):** ref. `US$1 ≈ ₹95` / `€1 ≈ ₹106`. No depender de cambiar `CLP` en Ahmedabad; llevar tarjeta internacional + algo de USD/EUR y **₹1.000–2.000 en billetes pequeños**. En datáfonos elegir siempre cobrar en **INR** (no depender de UPI).\n' +
+        '- **Uber y transporte:** categorías Go, Premier y XL. Verificar matrícula/nombre/foto, nunca cancelar para ir por fuera de la app y sumar 20–30 min por tráfico.\n' +
+        '- **Enchufes y cotidianos:** **230 V / 50 Hz**, tipos **C, D y M** (adaptador universal) · **Gujarat restringe alcohol** · En templos cubrir hombros/rodillas y quitarse calzado · Solo agua embotellada sellada, evitar hielo incierto, no tocar perros ni monos.\n' +
+        '- **Apps clave:** Uber, Google Maps (mapa offline de Ahmedabad), WhatsApp, Google Translate (hindi/gujarati offline), Wise/XE.\n' +
+        '- **Diferencia horaria (9 ene):** Ahmedabad (`UTC+5:30`) va **`+8 h 30 min`** delante de Santiago (18:30 en India = 10:00 AM en Chile).\n' +
+        '- **Emergencias en India:** **`112`**.'
     },
     {
       id: 'clima',
@@ -822,8 +895,8 @@ export function buildLocalFallbackAnswer(question, customBanner = null) {
     .replace(/[\u0300-\u036f]/g, '');
 
   const sections = doc.split(/\n(?=## \d+\.)/).slice(1);
-  // Omitir sección 11 (prompt interno)
-  const searchable = sections.filter((s) => !s.startsWith('## 11.'));
+  // Omitir sección final de prompt interno
+  const searchable = sections.filter((s) => !/^## \d+\.\s*Prompt de Sistema/i.test(s));
 
   const stopWords = new Set([
     'que', 'como', 'cual', 'cuales', 'para', 'con', 'los', 'las', 'del', 'una', 'unos',

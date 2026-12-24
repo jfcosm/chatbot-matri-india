@@ -79,8 +79,8 @@ Base de conocimiento integral del viaje familiar y de amigos para compartir con 
 
 ### Ahmedabad, India (5 al 15 de enero de 2027) — Confirmado por familia del novio
 
-* **Anfitriones:** Rajeshkumar Patel y Chhayaben Patel (padres del novio). Todos los invitados del grupo (familia de 4 + Claudio y Rocío) se alojan en el **mismo hotel reservado y cubierto por la familia del novio** (incluye alojamiento, comidas y traslados locales según cartas de invitación oficiales).
-* **Dirección del hotel:** **`LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India`**.
+* **Anfitriones y carta oficial (16 dic 2026):** **Rajeshkumar Patel** (padre del novio) y **Chhayaben Patel** emitieron carta formal dirigida a *The Immigration and Visa Authorities, Government of India* invitando a **María Pía Rodríguez Rivera, José Francisco Carle Carrera, Helena Carle Rodríguez y Celeste Carle Rodríguez**, asumiendo **responsabilidad financiera completa** durante toda la estadía (viaje local, alojamiento, comidas, transporte local y gastos diarios). Todos los invitados del grupo se alojan en el **mismo hotel reservado y cubierto por la familia del novio**.
+* **Dirección del hotel:** **`LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India`** *(zona Maninagar / Kankaria: ~20–35 min en auto/Uber al recinto de la boda Madhur Milan Party Plot; sumar 20–30 min de margen en tarde/noche por tráfico)*.
 * **Teléfono de contacto local:** Rajeshkumar Patel **`+91 70487 89150`**.
 * **Nota de fechas:** Las cartas de invitación emitidas para migración (16 dic para la familia y 19 dic para Rocío y Claudio) indican un período base de 2 al 13 de enero de 2027 con flexibilidad explícita para fechas adicionales según vuelos; confirmar con Manny el check-in de madrugada del **5 de enero (llegada 04:20)** y el check-out de madrugada del **15 de enero (vuelo 05:00)**.
 
@@ -104,15 +104,17 @@ Base de conocimiento integral del viaje familiar y de amigos para compartir con 
 
 ## 5. Agenda del Matrimonio (Manny & Blue — 7 al 10 de enero de 2027)
 
-Ubicación general: **Ahmedabad / Gandhinagar, Gujarat, India**. Horarios propuestos en el programa oficial de invitación (*BlueMan Stories*; confirmar direcciones exactas de cada salón y horarios finales con Manny y Blue en terreno, ya que no todos los eventos son en el mismo lugar):
+* **Recinto confirmado para celebraciones principales (8 y 9 de enero):** **Madhur Milan Party Plot** — **`Vanch Gam Road, Near Express Highway Under Bridge, Near Jay Ambe Fire Works, Ahmedabad, Gujarat 382449, India`** ([Web y contacto](https://madhurmilanpartyplot.com/contact-us/)).
+  * *Importante:* **NO dar por confirmado que el Mehndi del 7 de enero sea en Madhur Milan Party Plot** hasta recibir la ubicación exacta. Para Uber, comprobar siempre dirección y código postal (`382449`) y sumar **20–30 minutos de margen por tráfico**.
+* **Vestimenta para invitados internacionales (Guía Blue & Manny):** La ropa india es bienvenida pero **NO obligatoria**. Para las ceremonias religiosas lo importante es vestir de forma **elegante y respetuosa**. Los colores del diseño de la boda **no son reglas obligatorias** salvo que se comuniquen expresamente.
 
-| Día y fecha | Evento | Hora tentativa de inicio | Descripción y paleta / ambiente |
+| Día y fecha | Evento | Hora tentativa de inicio | Descripción, rituales y consejos prácticos |
 | ----- | ----- | ----- | ----- |
-| **Jueves 7 ene 2027** | **Mehndi Celebration** | Desde **14:30** | Henna tradicional, música acústica, ambiente botánico/floral (verdes botánicos, tonos henna). |
+| **Jueves 7 ene 2027** | **Mehndi Celebration** | Desde **14:30** *(confirmar lugar exacto)* | Henna decorativa en manos/brazos, música acústica y encuentro familiar. La henna tarda en aplicarse y secarse: reservar tiempo y **evitar tocar telas claras** mientras seca. Paleta sugerida: verdes botánicos y tonos henna. |
 | **Jueves 7 ene 2027** | **Dosa Evening** | Tarde/noche *(hora exacta por confirmar)* | Cena informal tradicional con dosa preparada en vivo. |
-| **Viernes 8 ene 2027** | **Haldi Carnival** | Desde **14:00** | Ceremonia lúdica de cúrcuma (Haldi), juegos tipo carnaval, mocktails y familia (lavanda, lila, rosado suave y amarillo cúrcuma — usar ropa cómoda que pueda mancharse). |
-| **Viernes 8 ene 2027** | **Sangeet & Dinner** | Desde **19:30** | Noche de baile tradicional gujarati (**Garba** y **Dandiya Raas**), música con dhol, presentaciones familiares y cena (ciruela profundo, púrpura, ámbar y dorado). |
-| **Sábado 9 ene 2027** | **The Wedding Ceremony** | Desde aprox. **15:00** | Ceremonia principal gujarati en mandap: **Varmala** (intercambio de guirnaldas), **Mangal Pheras** alrededor del fuego sagrado y bendiciones (marfil, rojo/vino, dorado ceremonial). |
+| **Viernes 8 ene 2027** | **Haldi Carnival** | Desde **14:00** *(Madhur Milan Party Plot)* | Ceremonia lúdica de cúrcuma (buenos deseos), juegos y mocktails. **Puede manchar:** usar ropa cómoda que no preocupe ensuciar (referencia amarillo/colores vivos, lavanda/lila). |
+| **Viernes 8 ene 2027** | **Sangeet & Dinner** | Desde **19:30** *(Madhur Milan Party Plot)* | Noche de baile, canto y cena con música india e internacional (**Garba**, **Dandiya Raas** y **Timli** — no hace falta saber bailar para participar). Paleta sugerida: ciruela profundo, púrpura, ámbar y dorado. |
+| **Sábado 9 ene 2027** | **The Wedding Ceremony** | Desde aprox. **15:00** *(ref. 18:30 IST · Madhur Milan Party Plot)* | Ceremonia principal gujarati alrededor del fuego sagrado: **Varmala** (guirnaldas), bendiciones y **siete rondas (Mangal Pheras)**. **No interrumpir durante los votos** y seguir a quienes guíen la ceremonia. Paleta: marfil, rojo/vino y dorado. |
 | **Domingo 10 ene 2027** | **Grah Shanti** | Por confirmar | Ritual familiar tradicional planificado por separado al día siguiente de la boda. |
 
 ### Medidas del traje de Francisco (enviadas al sastre en India el 21 dic 2026, en cm)
@@ -134,22 +136,31 @@ Tipo: **e-Tourist Visa (30 días, entradas múltiples)** · Arancel pagado: USD 
 | **Celeste Carle Rodríguez** | **GRANTED** | `I022V0F4A726` | `902F5251Q` | `R0660****` | 04 abr 2027 | Aprobada e impresa. |
 | **Claudio Pérez / Rocío Zacconi** | `[Completar]` | `[Completar]` | `[Completar]` | — | — | Cartas de invitación emitidas el 19 dic 2026. |
 
+* **e-Arrival Card (OBLIGATORIA — trámite distinto a la e-Visa):**
+  * Además de la e-Visa, India exige completar la **e-Arrival Card gratuita** dentro de las **72 horas anteriores a la llegada** (es decir, entre el **2 y el 4 de enero de 2027**, antes de abordar Air Arabia en Estambul).
+  * Portal oficial: [indianvisaonline.gov.in/earrival/](https://indianvisaonline.gov.in/earrival/).
+  * Cada viajero debe completarla personalmente y guardar el comprobante offline. Pide pasaporte, nacionalidad, fecha de llegada, propósito del viaje, **historial real de países visitados/escalas** (incluir España/Turquía) y **dirección del primer alojamiento en India** (`LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India` — **no** poner la dirección del salón de la boda).
 * **Reglas obligatorias al llegar a India:**
-  * Llevar **copia impresa de la ETA** + **pasaporte original** (mínimo 6 meses de vigencia) + copia de la **Carta de Invitación y Alojamiento** de Rajeshkumar Patel.
+  * Llevar **copia impresa de la ETA** + **comprobante de e-Arrival Card** + **pasaporte original** (mínimo 6 meses de vigencia y 2 páginas libres) + **pasaje de salida** + copia de la **Carta de Invitación y Alojamiento** de Rajeshkumar Patel + **seguro médico offline**.
   * Al llegar al aeropuerto de Ahmedabad (`AMD`), se capturan datos biométricos en inmigración (existen quioscos biométricos automáticos disponibles).
   * **Prohibición estricta:** Está prohibido ingresar **teléfonos satelitales** a India.
   * *Seguridad para el repositorio web:* Los números completos de pasaporte, RUTs y archivos PDF de las visas deben guardarse fuera del repositorio público (solo en carpetas locales o almacenamiento privado cifrado).
 
-### Vacunas y Resolución Oficial de Fiebre Amarilla
+### Vacunas, Salud Cotidiana y Resolución Oficial de Fiebre Amarilla
 
 * **Fiebre Amarilla (escala en Bogotá de 1h 05m): NO se requiere certificado.**
   * **Confirmación escrita oficial de la Embajada de India en Santiago** (correo del 19 de noviembre de 2026 de *Mukesh Kumar Singh, ASO Consular*, `cons.santiago@mea.gov.in`): *"Yellow fever vaccine certificate ... is needed if you visit outside the transit area of the airport."*
-  * Como la familia permanece estrictamente dentro de la zona de tránsito internacional en Bogotá (conexión Avianca de 1h 05m) y además arriba a India más de 6 días después (5 de enero), están exentos. **Recomendación:** llevar una captura o copia impresa de ese correo de la Embajada en el teléfono por si algún agente de aeropuerto pregunta.
-* **Vacuna Tres Vírica (SRP — Sarampión, Rubéola, Paperas):**
-  * **María Pía:** vacunada.
-  * **Francisco:** programado en **CESFAM Las Compañías** presentando los tickets de avión a India.
-  * **Celeste y Helena:** calendario escolar de vacunas al día.
+  * Como la familia permanece estrictamente dentro de la zona de tránsito internacional en Bogotá (conexión Avianca de 1h 05m) y además arriba a India más de 6 días después (5 de enero), están exentos. *(Nota de la guía: India sí incluye a Argentina y países de tránsito como Colombia/Brasil/Perú/Panamá en su lista de riesgo si se sale de tránsito; en primera dosis el certificado rige desde 10 días después).* **Recomendación:** llevar una captura o copia impresa del correo de la Embajada en el teléfono.
+* **Vacuna Tres Vírica (SRP — Sarampión, Rubéola, Paperas) y otras orientaciones de salud:**
+  * **María Pía:** vacunada. **Francisco:** programado en **CESFAM Las Compañías** presentando los tickets a India. **Celeste y Helena:** calendario escolar al día.
+  * *Orientación general para India (Guía Blue & Manny):* revisar vacunas de rutina (tétanos-difteria-tos ferina, SRP, polio, gripe), **Hepatitis A** y **Fiebre tifoidea** (especialmente si se come fuera de hoteles), y usar repelente de mosquitos.
+* **Hábitos de salud en India:**
+  * Beber solo **agua embotellada sellada o tratada** y evitar hielo de origen incierto.
+  * Priorizar **comida bien cocinada y servida caliente**; llevar explicaciones de alergias en inglés (y ojalá gujarati).
+  * **No tocar perros ni monos** (si hay mordedura o arañazo, lavar de inmediato y buscar atención médica urgente).
+  * Llevar medicamentos en su **envase original** con receta o informe médico.
 * **Seguro médico de viaje:** `[Completar: Aseguradora / N° de póliza / WhatsApp o teléfono asistencia 24/7]`
+  * *Opciones referenciales desde Chile (Guía Blue & Manny):* **Assist Card Chile**, **Universal Assistance Chile**, **Chubb Chile** (o verificar por escrito si un seguro de tarjeta Visa/Mastercard cubre India, tope médico y si exigía comprar los pasajes con esa tarjeta). Verificar siempre: tope médico/hospitalización, repatriación, preexistencias, equipaje/conexiones, pago directo vs. reembolso y comprobante offline.
 
 ## 7. Conectividad, Roaming y Celulares
 
@@ -166,8 +177,52 @@ Tipo: **e-Tourist Visa (30 días, entradas múltiples)** · Arancel pagado: USD 
   * **Desde Chile:** **`*101`**
   * **Desde el extranjero:** **`+56 2 2927 4025`** (`+56229274025`)
   * **WhatsApp Entel (desde Chile y el extranjero):** **`+56 9 3407 2243`** (`+56934072243`)
+* **Alternativa SIM local en India:** **Jio** y **Airtel** (paquetes referenciales ~₹349 por 28 días; piden pasaporte, visa, dirección del hotel y validación de identidad).
 
-## 8. Clima, Temperaturas y Estrategia de Vestuario
+## 8. Guía Práctica de Ahmedabad: Dinero, Transporte, Apps, Enchufes, Emergencias y Horarios
+
+Consolidado de la **Guía de Viaje Blue & Manny (edición revisada 2 nov 2026)**:
+
+### Dinero y Rupias Indias (`INR` / `₹`)
+
+* **Referencias orientativas (2 nov 2026):** `US$1 ≈ ₹95` · `€1 ≈ ₹106` · `₹1.000 ≈ US$10,53 / €9,43` · `₹5.000 ≈ US$52,63 / €47,17`. Consultar tasa vigente en [Wise](https://wise.com/gb/currency-converter/) o XE usando el par exacto `CLP/INR`.
+* **Consejo viajando desde Chile (`CLP`):** llevar **tarjeta internacional habilitada** y algo de **USD/EUR** si ya tienen; **no depender de cambiar pesos chilenos (`CLP`) en Ahmedabad**.
+* **Pagos y efectivo:**
+  * En aeropuerto cambiar solo una cantidad pequeña para salir del paso.
+  * Al pagar con tarjeta en terminal POS, elegir cobrar en **INR (moneda local)** para evitar la conversión dinámica costosa.
+  * Llevar siempre **₹1.000–2.000 en billetes pequeños** para gastos menores o fallas de tarjeta.
+  * **UPI** es omnipresente en India pero su uso por extranjeros varía; no depender de UPI.
+
+### Transporte en Ahmedabad y Aeropuerto (`AMD`)
+
+* **Desde aeropuerto `AMD` (llegada 04:20 AM):** coordinar el traslado organizado por la familia/hotel o usar **Uber** (categorías **Go** económica, **Premier** más cómoda y **XL** para grupos/maletas; ver [punto oficial Uber AMD](https://www.uber.com/global/en/r/airports/amd/pickup/)).
+* **Seguridad en Uber:** verificar siempre **matrícula, nombre y fotografía** del conductor; **no cancelar para ir por fuera de la app**; compartir el trayecto; en llegadas nocturnas usar el punto oficial de recogida.
+* **Tráfico:** calcular **20–30 minutos de margen adicional** hacia los eventos de la boda (especialmente tarde/noche). Al cruzar la calle hacerlo con mucho cuidado (no asumir que los autos frenan).
+
+### Apps clave y detalles cotidianos en Gujarat
+
+* **Apps recomendadas (prioridad alta):** **Uber**, **Google Maps** *(descargar mapa offline de Ahmedabad)*, **WhatsApp**, **Google Translate** *(descargar inglés / español / hindi / gujarati offline)*. Útiles/opcionales: **Wise / XE**, **Zomato / Swiggy** (restaurantes y delivery), **Indian Visa Su-Swagatam**.
+* **Enchufes y voltaje:** **230 V / 50 Hz**, tipos **C, D y M** — llevar **adaptador universal**.
+* **Idiomas:** **gujarati** (principal), hindi e inglés.
+* **Alcohol:** **Gujarat tiene regulación restrictiva de alcohol**; no asumir que hoteles o restaurantes venden.
+* **Templos:** cubrir hombros y rodillas; suele pedirse quitarse el calzado.
+* **Festival Uttarayan:** alrededor del **14 de enero** se celebra el famoso festival internacional de cometas en Ahmedabad (mucha actividad y alta demanda).
+* **Emergencias en India:** número nacional **`112`** (para salud no vital llamar primero a la central del seguro médico). Embajada de Chile en India (guardar contacto consular).
+
+### Diferencia horaria oficial en la boda (sábado 9 ene 2027 · `18:30` en Ahmedabad, `UTC+5:30`)
+
+* **Santiago de Chile:** India va **`+8 h 30 min`** adelante (`18:30` en India = **`10:00 AM`** en Santiago).
+* **Madrid / Roma:** India va **`+4 h 30 min`** adelante (`14:00`).
+* **Dublín:** `+5 h 30 min` (`13:00`) · **Buenos Aires:** `+8 h 30 min` (`10:00`) · **Ciudad de México:** `+11 h 30 min` (`07:00`).
+
+### Enlaces oficiales útiles (India)
+
+* Portal e-Visa: `https://indianvisaonline.gov.in/evisa/`
+* **e-Arrival Card gratuita (72h antes):** `https://indianvisaonline.gov.in/earrival/`
+* Aeropuerto Ahmedabad (`AMD`) llegadas: `https://svpia-ahmedabad.adaniairports.com/en/passenger-guide/arrival-guide`
+* Madhur Milan Party Plot: `https://madhurmilanpartyplot.com/contact-us/`
+
+## 9. Clima, Temperaturas y Estrategia de Vestuario
 
 El viaje cruza **dos climas muy distintos**: invierno mediterráneo/húmedo en Europa y Turquía (3 a 15 °C, con viento y lluvias en Estambul y Roma) frente a invierno seco y soleado en Ahmedabad, India (días cálidos de 28–29 °C y noches frescas de 12–15 °C).
 
@@ -185,21 +240,21 @@ El viaje cruza **dos climas muy distintos**: invierno mediterráneo/húmedo en E
 * **En la boda en India (7–10 ene):** los eventos de tarde (*Mehndi* 14:30, *Haldi* 14:00, ceremonia 15:00) serán cálidos (~25–28 °C), pero al anochecer (*Dosa Evening*, *Sangeet* 19:30) baja a ~14–16 °C; conviene llevar un chal o capa liviana encima del atuendo festivo.
 * **Pronóstico en vivo:** la aplicación web consulta automáticamente los datos meteorológicos actualizados de **Open-Meteo (ECMWF/NOAA)** en la pestaña **Clima** de la Guía Rápida (y al preguntarle al asistente por el tiempo de hoy o de las fechas del viaje).
 
-## 9. Plan de Trabajo Remoto (Thomson Reuters — Francisco)
+## 10. Plan de Trabajo Remoto (Thomson Reuters — Francisco)
 
 * **Días libres solicitados:** Jueves **31 de diciembre de 2026** y lunes **4 de enero de 2027** (respaldo y cobertura coordinada con **Enzo Lepe**).
 * **Días con recuperación de horas de la mañana durante la tarde:** Miércoles **30 de diciembre de 2026**, viernes **15 de enero**, lunes **18 de enero** y miércoles **20 de enero de 2027**.
 
-## 10. Checklist de Datos Pendientes antes de Desplegar la Web Privada
+## 11. Checklist de Datos Pendientes antes de Desplegar la Web Privada
 
-Solo quedan estos 4 puntos que no están en el correo ni calendario de Francisco (probablemente en correos de María Pía, Carolina o Claudio):
+Solo quedan estos 4 puntos por completar:
 
 1. **Hoteles de Barcelona** (30–31 dic y 19–20 ene) y **Estambul** (31 dic–4 ene): nombre, dirección, código de reserva y horarios de check-in/out.
 2. **Seguro médico de viaje:** aseguradora, número de póliza y teléfono/WhatsApp de asistencia internacional 24/7.
 3. **PNR familiar de Pegasus (`PC1092`):** verificar el código de reserva propio de la familia (el capturado `2JEYCA` corresponde al ticket de Claudio) y confirmar que también muestre tarifa `BNDL` (20 kg).
-4. **Direcciones exactas de los salones del matrimonio** (7–10 ene) y e-Visas de Claudio y Rocío si confirman viaje a India.
+4. **Confirmación del lugar del Mehndi (7 ene), horarios finales del matrimonio** *(8 y 9 ene ya confirmados en Madhur Milan Party Plot)* y **e-Visas de Claudio y Rocío** si confirman viaje a India.
 
-## 11. Prompt de Sistema Listo para tu Web Privada (Antigravity IDE + Gemini API)
+## 12. Prompt de Sistema Listo para tu Web Privada (Antigravity IDE + Gemini API)
 
 Usa este texto en `system_instruction` (recomendado con `gemini-2.5-flash`) adjuntando este documento maestro completo como contexto:
 
