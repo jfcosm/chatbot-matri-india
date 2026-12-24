@@ -1,5 +1,12 @@
-const CACHE_NAME = 'viaje-india-shell-v1';
-const SHELL_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png'];
+const CACHE_NAME = 'viaje-india-shell-v2';
+const SHELL_URLS = [
+  '/',
+  '/index.html',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+  '/apple-touch-icon.png',
+  '/icon-192.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,7 +33,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // NUNCA cachear endpoints privados de API
+  // NUNCA cachear endpoints privados de API en el Service Worker
   if (url.pathname.startsWith('/api/')) return;
 
   // Navegación: network-first con respaldo offline al shell
@@ -45,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets estáticos: stale-while-revalidate
+  // Assets estáticos (/assets/*.js, *.css, íconos): cache-first con actualización en segundo plano
   event.respondWith(
     caches.match(request).then((cached) => {
       const network = fetch(request)

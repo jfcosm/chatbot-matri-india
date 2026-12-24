@@ -1,5 +1,5 @@
 import { getSession, sendJson } from '../server/auth.js';
-import { QUICK_CARDS } from '../server/knowledge.js';
+import { getOfflineMasterDocument, QUICK_CARDS } from '../server/knowledge.js';
 import { listPrivateDocs } from './doc.js';
 
 export default async function handler(req, res) {
@@ -15,7 +15,11 @@ export default async function handler(req, res) {
   return sendJson(res, 200, {
     authenticated: true,
     traveler: session.traveler,
-    quickCards: { ...QUICK_CARDS, documents: listPrivateDocs() },
+    quickCards: {
+      ...QUICK_CARDS,
+      documents: listPrivateDocs(),
+      offlineDoc: getOfflineMasterDocument()
+    },
     geminiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim())
   });
 }

@@ -1,5 +1,6 @@
-import { renderSafeMarkdown } from './sanitize.js';
+import { preloadSanitizer, renderSafeMarkdown } from './sanitize.js';
 import { computeNextMilestone, extractChatActions } from './smart-actions.js';
+import { answerOffline } from './offline-bot.js';
 import {
   renderChecklistTab,
   renderDocumentsTab,
@@ -55,6 +56,24 @@ const TRAVELER_LABELS = {
 };
 
 const OFFLINE_GUIDE_KEY = 'viaje_india_offline_guide_v1';
+const FORCE_OFFLINE_KEY = 'viaje_india_force_offline_v1';
+
+function loadForceOffline() {
+  try {
+    return localStorage.getItem(FORCE_OFFLINE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveForceOffline(val) {
+  try {
+    if (val) localStorage.setItem(FORCE_OFFLINE_KEY, '1');
+    else localStorage.removeItem(FORCE_OFFLINE_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 function loadSavedTraveler() {
   try {
@@ -134,6 +153,7 @@ const state = {
   quickCards: null,
   geminiConfigured: true,
   isOffline: !navigator.onLine,
+  forceOffline: loadForceOffline(),
   traveler: loadSavedTraveler(),
   messages: [],
   history: [],
@@ -160,6 +180,9 @@ const pinSubmitBtn = document.getElementById('pin-submit');
 const brandHomeBtn = document.getElementById('brand-home-btn');
 const activeUserName = document.getElementById('active-user-name');
 const offlineBanner = document.getElementById('offline-banner');
+const offlineBannerText = document.getElementById('offline-banner-text');
+const disableOfflineBtn = document.getElementById('disable-offline-btn');
+const offlineModeToggle = document.getElementById('offline-mode-toggle');
 const modeBanner = document.getElementById('mode-banner');
 const chatScroll = document.getElementById('chat-scroll');
 const welcomeView = document.getElementById('welcome-view');
@@ -231,19 +254,61 @@ displayDialog.addEventListener('close', () => {
   displayDialog.returnValue = '';
 });
 
+function isUsingOfflineMode() {
+  return state.isOffline || state.forceOffline;
+}
+
 function syncOfflineUI() {
   state.isOffline = !navigator.onLine;
-  offlineBanner.hidden = !state.isOffline;
+  const offlineActive = isUsingOfflineMode();
+  offlineBanner.hidden = !offlineActive;
+
+  if (state.isOffline) {
+    offlineBannerText.textContent =
+      '✈️ Sin señal · Chat y Guía rápida respondiendo 100% offline desde tu celular';
+    disableOfflineBtn.hidden = true;
+  } else if (state.forceOffline) {
+    offlineBannerText.textContent =
+      '✈️ Modo offline manual · Respondiendo sin gastar datos ni internet';
+    disableOfflineBtn.hidden = false;
+  }
+
+  if (offlineModeToggle) {
+    offlineModeToggle.setAttribute('aria-pressed', String(state.forceOffline));
+    offlineModeToggle.textContent = state.forceOffline
+      ? '✈️ Modo offline: On'
+      : '✈️ Modo offline: Off';
+  }
+
+  modeBanner.hidden = Boolean(state.geminiConfigured) || offlineActive;
 }
+
+offlineModeToggle?.addEventListener('click', () => {
+  state.forceOffline = !state.forceOffline;
+  saveForceOffline(state.forceOffline);
+  syncOfflineUI();
+  showToast(
+    state.forceOffline
+      ? 'Modo offline activado (0 datos de internet)'
+      : 'Modo online con Gemini activado'
+  );
+});
+
+disableOfflineBtn?.addEventListener('click', () => {
+  state.forceOffline = false;
+  saveForceOffline(false);
+  syncOfflineUI();
+  showToast('Volviste a Gemini online');
+});
 
 window.addEventListener('online', () => {
   syncOfflineUI();
-  showToast('Conexión restaurada');
+  showToast(state.forceOffline ? 'Señal recuperada (sigue en modo offline manual)' : 'Conexión restaurada · Gemini online');
 });
 
 window.addEventListener('offline', () => {
   syncOfflineUI();
-  showToast('Sin conexión · Guía rápida disponible offline');
+  showToast('Sin internet · El chatbot sigue respondiendo offline');
 });
 
 /* ==================== PIN INPUT LOGIC ==================== */
@@ -446,7 +511,7 @@ async function enterApp(quickCards, geminiConfigured, travelerFromServer) {
         state.history.push({ role: 'user', text: m.text });
       } else if (m.role === 'model') {
         const isLast = i === restored.length - 1;
-        await appendRestoredAssistantMessage(m.text, isLast ? m.suggestions : []);
+        await appendRestoredAssistantMessage(m.text, isLast ? m.suggestions : [], m.offline);
         state.history.push({ role: 'model', text: m.text });
       }
     }
@@ -455,6 +520,9 @@ async function enterApp(quickCards, geminiConfigured, travelerFromServer) {
   } else {
     resumeChatBar.hidden = true;
   }
+
+  // Precargar sanitizador en segundo plano (Safari iOS) para que funcione en modo avión
+  preloadSanitizer();
 
   showWelcomeView();
 
@@ -901,13 +969,13 @@ function appendUserMessage(text, { switchView = true } = {}) {
   if (switchView) scrollToBottom(true);
 }
 
-function createAssistantMessageShell() {
+function createAssistantMessageShell({ offline = false } = {}) {
   const row = document.createElement('div');
   row.className = 'msg-row is-assistant';
 
   const meta = document.createElement('span');
   meta.className = 'msg-meta';
-  meta.textContent = 'Asistente del Viaje';
+  meta.textContent = offline ? 'Asistente del Viaje · ⚡ Offline' : 'Asistente del Viaje';
 
   const bubble = document.createElement('div');
   bubble.className = 'msg-bubble';
@@ -932,11 +1000,11 @@ function createAssistantMessageShell() {
   messagesList.appendChild(row);
   scrollToBottom(true);
 
-  return { row, content, actions, copyBtn };
+  return { row, meta, content, actions, copyBtn };
 }
 
-async function appendRestoredAssistantMessage(text, suggestions = []) {
-  const shell = createAssistantMessageShell();
+async function appendRestoredAssistantMessage(text, suggestions = [], offline = false) {
+  const shell = createAssistantMessageShell({ offline });
   await renderSafeMarkdown(shell.content, text);
   renderSmartActionPills(shell.content, text);
   shell.actions.hidden = false;
@@ -944,6 +1012,32 @@ async function appendRestoredAssistantMessage(text, suggestions = []) {
   if (suggestions?.length) {
     renderFollowUpChips(shell.row, suggestions);
   }
+}
+
+async function finishAssistantReply(shell, message, text, suggestions = [], { offline = false } = {}) {
+  if (offline) {
+    shell.meta.textContent = 'Asistente del Viaje · ⚡ Offline';
+  }
+  await renderSafeMarkdown(shell.content, text);
+  renderSmartActionPills(shell.content, text);
+  shell.actions.hidden = false;
+  shell.copyBtn.addEventListener('click', () => copyText(text, 'Respuesta copiada'));
+  renderFollowUpChips(shell.row, suggestions);
+
+  state.history.push(
+    { role: 'user', text: message },
+    { role: 'model', text }
+  );
+  if (state.history.length > 16) {
+    state.history = state.history.slice(-16);
+  }
+
+  state.messages.push(
+    { role: 'user', text: message },
+    { role: 'model', text, suggestions, offline }
+  );
+  saveMessages(state.traveler, state.messages);
+  scrollToBottom(true);
 }
 
 function resetTextarea() {
@@ -957,31 +1051,51 @@ async function sendQuestion(rawText) {
   const message = rawText.trim();
   if (!message || state.isStreaming) return;
 
-  if (!navigator.onLine) {
-    showToast('Sin internet · Usa la Guía rápida offline');
-    openGuideModal();
-    return;
-  }
-
   state.isStreaming = true;
   sendBtn.disabled = true;
   resetTextarea();
   clearAllFollowUpBars();
 
+  const useOffline = isUsingOfflineMode();
   appendUserMessage(message);
-  const shell = createAssistantMessageShell();
-  let accumulated = '';
+  const shell = createAssistantMessageShell({ offline: useOffline });
+
+  if (useOffline) {
+    try {
+      const localRes = answerOffline(message, {
+        offlineDoc: state.quickCards?.offlineDoc || '',
+        quickCards: state.quickCards,
+        traveler: state.traveler
+      });
+      await finishAssistantReply(shell, message, localRes.text, localRes.suggestions, {
+        offline: true
+      });
+    } finally {
+      state.isStreaming = false;
+      sendBtn.disabled = false;
+      chatInput.focus();
+    }
+    return;
+  }
 
   try {
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message,
-        traveler: state.traveler,
-        history: state.history
-      })
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 18000);
+    let res;
+    try {
+      res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          message,
+          traveler: state.traveler,
+          history: state.history
+        })
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     if (res.status === 401) {
       shell.row.remove();
@@ -1000,42 +1114,41 @@ async function sendQuestion(rawText) {
       throw new Error(data.error);
     }
 
-    accumulated = typeof data?.text === 'string' ? data.text.trim() : '';
+    const accumulated = typeof data?.text === 'string' ? data.text.trim() : '';
     if (!accumulated) {
       throw new Error('No recibí texto de respuesta. Intenta preguntar nuevamente.');
     }
 
     const suggestions = Array.isArray(data?.suggestions) ? data.suggestions : [];
-
-    await renderSafeMarkdown(shell.content, accumulated);
-    renderSmartActionPills(shell.content, accumulated);
-    shell.actions.hidden = false;
-    shell.copyBtn.addEventListener('click', () => copyText(accumulated, 'Respuesta copiada'));
-    renderFollowUpChips(shell.row, suggestions);
-
-    state.history.push(
-      { role: 'user', text: message },
-      { role: 'model', text: accumulated }
-    );
-    if (state.history.length > 16) {
-      state.history = state.history.slice(-16);
-    }
-
-    state.messages.push(
-      { role: 'user', text: message },
-      { role: 'model', text: accumulated, suggestions }
-    );
-    saveMessages(state.traveler, state.messages);
-
-    scrollToBottom(true);
+    await finishAssistantReply(shell, message, accumulated, suggestions, { offline: false });
   } catch (err) {
-    shell.row.classList.add('is-error');
     const rawMsg = err?.message || '';
-    shell.content.textContent =
-      rawMsg === 'Load failed' || rawMsg === 'Failed to fetch'
-        ? 'Se interrumpió la conexión con el servidor. Revisa tu señal o usa la Guía rápida offline.'
-        : rawMsg || 'Error de conexión al consultar el asistente.';
-    scrollToBottom(true);
+    const isNetworkError =
+      !navigator.onLine ||
+      err?.name === 'AbortError' ||
+      rawMsg === 'Load failed' ||
+      rawMsg === 'Failed to fetch' ||
+      rawMsg.includes('NetworkError');
+
+    // Si falló la red o se cortó la señal, responder automáticamente con el motor OFFLINE
+    if (isNetworkError && state.quickCards) {
+      const localRes = answerOffline(message, {
+        offlineDoc: state.quickCards?.offlineDoc || '',
+        quickCards: state.quickCards,
+        traveler: state.traveler
+      });
+      const textWithNote =
+        '> *Sin señal estable con el servidor — respondido instantáneamente en modo offline.*\n\n' +
+        localRes.text;
+      await finishAssistantReply(shell, message, textWithNote, localRes.suggestions, {
+        offline: true
+      });
+      showToast('Respondido en modo offline ⚡');
+    } else {
+      shell.row.classList.add('is-error');
+      shell.content.textContent = rawMsg || 'Error de conexión al consultar el asistente.';
+      scrollToBottom(true);
+    }
   } finally {
     state.isStreaming = false;
     sendBtn.disabled = false;

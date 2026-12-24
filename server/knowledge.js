@@ -29,6 +29,12 @@ export function getMasterDocument() {
   throw err;
 }
 
+export function getOfflineMasterDocument() {
+  const doc = getMasterDocument();
+  const idx = doc.indexOf('\n## 10.');
+  return idx !== -1 ? doc.slice(0, idx).trim() : doc.trim();
+}
+
 const TRAVELER_PROFILES = {
   todos: 'Todo el grupo (Francisco, María Pía, Celeste, Helena, Claudio y Rocío)',
   francisco: 'Francisco (José Francisco Carle Carrera, familia de 4)',
@@ -595,7 +601,104 @@ export const QUICK_CARDS = {
         sub: 'Reserva HMH8MRF4P2 · Key&Stay +39 375 843 9757'
       }
     ]
-  }
+  },
+  offlineIntents: [
+    {
+      id: 'fiebre_amarilla',
+      pattern: '(fiebre\\s*amarilla|vacuna|vacunas|srp|sarampion|cesfam)',
+      answer:
+        '### Fiebre Amarilla y Vacunas\n\n' +
+        '- **Fiebre Amarilla: NO se requiere certificado para India.**\n' +
+        '- **Por qué:** la escala en Bogotá (`BOG`) con Avianca es de solo **1h 05m sin salir de zona de tránsito internacional** (y además llegan a India más de 6 días después).\n' +
+        '- **Respaldo oficial:** confirmado por escrito por la Embajada de India en Santiago (`cons.santiago@mea.gov.in`, `+56 2 2228 4141`). *Recomendación:* llevar captura del correo en el celular.',
+      byTraveler: {
+        francisco: '\n- **Tu vacuna SRP (Francisco):** programada en **CESFAM Las Compañías** presentando los tickets a India.',
+        mariapia: '\n- **Tu vacuna SRP (María Pía):** ya estás vacunada. Celeste y Helena están al día por calendario escolar.',
+        default: '\n- **Tres Vírica (SRP):** María Pía vacunada; Francisco programado en CESFAM Las Compañías; Celeste y Helena al día.'
+      }
+    },
+    {
+      id: 'estambul',
+      pattern: '(estambul|istanbul|sabiha|\\bsaw\\b|\\bist\\b)',
+      excludePattern: '(hotel|alojamiento|dormir)',
+      answer:
+        '### Aeropuertos en Estambul (`SAW` vs. `IST`)\n\n' +
+        '> ⚠️ **¡Ojo! Son dos aeropuertos distintos en lados opuestos de la ciudad.**\n\n' +
+        '- **Llegada (31 dic · 18:20):** aterrizan en **Sabiha Gökçen (`SAW`, lado asiático)** en **Pegasus `PC1092`** desde `BCN` (T2C) a las 12:45 (`PNR 2JEYCA` ticket Claudio · tarifa `BNDL` 20 kg).\n' +
+        '- **Salida a India (4 ene · 14:05):** despegan desde **Istanbul Airport (`IST`, lado europeo)** en **Air Arabia `G9322 / G9418`** (`IST` → `SHJ` 4h 50m → `AMD` 04:20 +1 · `PNR 6QC4IP`, 6 pax, asientos **25B, 25C, 25D, 26D, 25E, 26E**).',
+      byTraveler: {
+        claudio: '\n- **Nota para Claudio:** ambas reservas de Estambul (Pegasus `2JEYCA` y Air Arabia `6QC4IP` de 6 pax) están asociadas a tu nombre.',
+        rocio: '\n- **Nota para Rocío:** estos vuelos de Estambul (Pegasus y Air Arabia `6QC4IP` de 6 pax) están en las reservas de Claudio.'
+      }
+    },
+    {
+      id: 'ryanair',
+      pattern: '(ryanair|fr6342|priority|boarding\\s*pass|pase\\s*de\\s*abordar)',
+      answer:
+        '### Ryanair `FR6342` (Roma `FCO` → Barcelona `BCN` · 19 ene 17:05)\n\n' +
+        '- **PNR:** `D55KXW` · **Tarifa:** `Plus` (4 pax) · **Asientos:** `23E, 24E, 23F, 24F`.\n' +
+        '- **Boarding pass:** **NO acepta papel.** Es obligatorio hacer check-in online y mostrar los pases desde la **app oficial de Ryanair**.\n' +
+        '- **Equipaje incluido:** 1 artículo personal (`40×30×20 cm`) + **1 maleta en bodega de 20 kg** por persona (pueden promediar los 80 kg totales de la reserva, máx. 32 kg por maleta).\n' +
+        '- **Carry-on arriba NO incluido:** para subir carry-on (`55×40×20 cm` / 10 kg), agreguen **Priority & 2 Cabin Bags** online post-reserva (**€19,99 a €45,50/pax**). Alternativa: bodega extra 10 kg (€24–€75) o 2ª maleta de 20 kg (€39,99–€75).'
+    },
+    {
+      id: 'traje',
+      pattern: '(traje|sastre|entrepierna|manga|chaqueta|pecho|cintura)',
+      answer:
+        '### Medidas del traje de Francisco (en cm)\n\n' +
+        'Enviadas al sastre en India el 21 dic 2026:\n\n' +
+        '- **Parte superior:** Pecho **116** · Cintura natural **112** · Cadera **116** · Hombros **55** · Cuello **50** · Largo manga **71** · Largo chaqueta **75**.\n' +
+        '- **Pantalón:** Cintura pantalón **113** · Entrepierna **81** · Largo exterior **105**.'
+    },
+    {
+      id: 'equipaje',
+      pattern: '(equipaje|maleta|maletas|medida|medidas|kilo|kilos|peso|carry|bodega|cabina|articulo\\s*personal)',
+      answer:
+        '### Regla de Oro Universal de Equipaje\n\n' +
+        'Cumple con las **4 aerolíneas** (Avianca, Pegasus, Air Arabia y Ryanair) sin excepción:\n\n' +
+        '- **Artículo personal (bajo asiento):** máx. **33 × 25 × 15 cm** y **3 kg** (bolso o mochila blanda).\n' +
+        '- **Maleta de cabina / carry-on (arriba):** máx. **55 × 35 × 20 cm** (con ruedas/manillas) y **7 kg** *(en Ryanair requiere agregar Priority)*.\n' +
+        '- **Maleta de bodega (toda la vuelta):** máx. **158 cm lineales** (alto+ancho+fondo, talla M/L 26"–28") y **20 kg**.\n\n' +
+        '> **Estrategia práctica:** a la **ida** viajar solo con carry-on (7 kg) + artículo personal (3 kg) porque Avianca Light y Air Arabia Basic no incluyen bodega. A la **vuelta** tienen bodega incluida en los 3 vuelos (30 kg → **20 kg Ryanair** → 23 kg Avianca).'
+    },
+    {
+      id: 'visas',
+      pattern: '(visa|visas|evisa|\\beta\\b|inmigracion|migracion|pasaporte|biometrico)',
+      answer:
+        '### e-Visas de India e Inmigración\n\n' +
+        '- **Francisco:** ETA `902F54AEQ` (`I022V0F49826`) · GRANTED hasta 04 abr 2027 *(género MALE corregido e impreso)*\n' +
+        '- **María Pía:** ETA `902F6573Q` (`I022V0F46526`) · GRANTED hasta 05 abr 2027\n' +
+        '- **Helena:** ETA `902F54A5Q` (`I022V0F49F26`) · GRANTED hasta 04 abr 2027\n' +
+        '- **Celeste:** ETA `902F5251Q` (`I022V0F4A726`) · GRANTED hasta 04 abr 2027\n\n' +
+        '**Obligatorio al llegar a Ahmedabad (`AMD`):** llevar **ETA impresa** + **pasaporte original** (>6 meses vigencia) + **Carta de Invitación** de Rajeshkumar Patel (`+91 70487 89150`). En `AMD` se capturan biométricos. **Prohibido ingresar teléfonos satelitales.**',
+      byTraveler: {
+        claudio: '\n\n> **Claudio y Rocío:** sus e-Visas aún figuran como `[Completar]` (cartas de invitación emitidas el 19 dic 2026).',
+        rocio: '\n\n> **Rocío y Claudio:** sus e-Visas aún figuran como `[Completar]` (cartas de invitación emitidas el 19 dic 2026).'
+      }
+    },
+    {
+      id: 'roaming',
+      pattern: '(entel|roaming|esim|airalo|holafly|chip|internet|celular|iphone)',
+      answer:
+        '### Conectividad y Soporte Entel Roaming\n\n' +
+        '- **Entel Roaming desde Chile:** `*101`\n' +
+        '- **Entel Roaming desde el extranjero:** `+56 2 2927 4025`\n' +
+        '- **WhatsApp Entel (Chile y extranjero):** `+56 9 3407 2243`\n\n' +
+        '**Comparativa evaluada (2 líneas por 23 días · iPhone 12 mini y iPhone 11 Dual SIM):**\n' +
+        '- **Airalo Global 10 GB (30 días):** ~$50.800 CLP total.\n' +
+        '- **Entel Plan Libre con Roaming (15 GB c/u):** $59.980 CLP tarifa lista (baja con *Te Sumo*).\n' +
+        '- **Entel Bolsas Roaming 5 GB c/u:** $69.980 CLP total.\n' +
+        '- **Holafly Plan Light 25 GB c/u:** ~$101.400 CLP total.'
+    },
+    {
+      id: 'trabajo',
+      pattern: '(trabajo|remoto|thomson|reuters|libre|libres|recuperar|horas|enzo)',
+      answer:
+        '### Plan de Trabajo Remoto (Thomson Reuters — Francisco)\n\n' +
+        '- **Días libres solicitados:** jueves **31 dic 2026** y lunes **4 ene 2027** (respaldo coordinado con **Enzo Lepe**).\n' +
+        '- **Días con recuperación de horas en la tarde:** miércoles **30 dic 2026**, viernes **15 ene**, lunes **18 ene** y miércoles **20 ene 2027**.'
+    }
+  ]
 };
 
 /**

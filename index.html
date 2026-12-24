@@ -167,9 +167,10 @@
         </div>
       </header>
 
-      <!-- Aviso sin conexión (Guía rápida disponible offline) -->
-      <div id="offline-banner" class="mode-banner" hidden>
-        Sin conexión a internet · La <strong>Guía rápida</strong>, Checklist y Conversor siguen disponibles offline
+      <!-- Aviso de modo offline (automático sin señal o activado manualmente para ahorrar datos) -->
+      <div id="offline-banner" class="mode-banner offline-banner" hidden>
+        <span id="offline-banner-text">✈️ Modo offline activo · Respondiendo directo desde tu dispositivo sin usar internet</span>
+        <button id="disable-offline-btn" type="button" class="banner-inline-btn" hidden>Volver a Gemini online</button>
       </div>
 
       <!-- Aviso solo si falta Gemini API Key -->
@@ -191,7 +192,18 @@
             <div id="next-milestone-slot" class="next-milestone-slot"></div>
 
             <div class="welcome-hero">
-              <p class="welcome-badge">Barcelona · Estambul · Ahmedabad · Roma</p>
+              <div class="welcome-hero-top">
+                <p class="welcome-badge">Barcelona · Estambul · Ahmedabad · Roma</p>
+                <button
+                  id="offline-mode-toggle"
+                  type="button"
+                  class="offline-toggle-pill"
+                  aria-pressed="false"
+                  title="Responder 100% desde tu celular sin usar internet ni datos de roaming"
+                >
+                  ✈️ Modo offline: Off
+                </button>
+              </div>
               <h2 id="welcome-heading" class="welcome-heading">¿Qué necesitas revisar del viaje?</h2>
               <p class="welcome-lead">
                 Pregúntame sobre vuelos, medidas de equipaje, alojamientos, agenda del matrimonio, visas o vacunas.

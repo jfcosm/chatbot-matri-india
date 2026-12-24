@@ -42,6 +42,16 @@ function loadDOMPurify() {
   return domPurifyPromise;
 }
 
+/**
+ * Precarga DOMPurify en segundo plano en navegadores sin Sanitizer API nativo (ej. Safari iOS)
+ * para que el Service Worker lo deje en caché antes de entrar en modo avión/offline.
+ */
+export function preloadSanitizer() {
+  if (!('setHTML' in Element.prototype)) {
+    loadDOMPurify().catch(() => {});
+  }
+}
+
 function postProcessLinksAndTables(container) {
   for (const a of container.querySelectorAll('a[href]')) {
     const href = a.getAttribute('href') || '';

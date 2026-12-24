@@ -1248,6 +1248,59 @@ dialog::backdrop {
   width: 100%;
 }
 
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.banner-inline-btn {
+  border: 1px solid var(--alert-border);
+  background: var(--surface);
+  color: var(--alert-text);
+  border-radius: var(--radius-full);
+  padding: 0.2rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  min-height: 28px;
+}
+
+.welcome-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.45rem;
+}
+
+.welcome-hero-top .welcome-badge {
+  margin: 0;
+}
+
+.offline-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: all 140ms ease;
+}
+
+.offline-toggle-pill[aria-pressed='true'] {
+  background: var(--alert-bg);
+  border-color: var(--alert-border);
+  color: var(--alert-text);
+}
+
 /* Resume chat bar & Smart Milestone Card */
 .resume-chat-bar {
   display: flex;
