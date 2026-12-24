@@ -81,7 +81,7 @@ export function clearFailedAttempts(ip) {
 
 export function createSessionToken(traveler = 'todos') {
   const payload = Buffer.from(
-    JSON.stringify({ v: 1, traveler, exp: Date.now() + SESSION_TTL_MS })
+    JSON.stringify({ v: 2, traveler, exp: Date.now() + SESSION_TTL_MS })
   ).toString('base64url');
   const sig = crypto
     .createHmac('sha256', getSessionSecret())
@@ -109,9 +109,15 @@ export function readSessionToken(token) {
 
   try {
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    if (parsed?.v === 1 && typeof parsed.exp === 'number' && parsed.exp > Date.now()) {
+    if (
+      parsed?.v === 2 &&
+      typeof parsed.exp === 'number' &&
+      parsed.exp > Date.now() &&
+      typeof parsed.traveler === 'string' &&
+      parsed.traveler !== 'todos'
+    ) {
       return {
-        traveler: typeof parsed.traveler === 'string' ? parsed.traveler : 'todos'
+        traveler: parsed.traveler
       };
     }
     return null;

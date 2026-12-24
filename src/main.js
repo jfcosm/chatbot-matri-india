@@ -58,7 +58,7 @@ const pinToggleBtn = document.getElementById('pin-toggle-visibility');
 const pinError = document.getElementById('pin-error');
 const pinSubmitBtn = document.getElementById('pin-submit');
 
-const headerDates = document.getElementById('header-dates');
+const activeUserName = document.getElementById('active-user-name');
 const modeBanner = document.getElementById('mode-banner');
 const chatScroll = document.getElementById('chat-scroll');
 const welcomeView = document.getElementById('welcome-view');
@@ -248,10 +248,9 @@ function enterApp(quickCards, geminiConfigured, travelerFromServer) {
   state.traveler = resolvedTraveler;
   saveTraveler(resolvedTraveler);
 
-  const travelerName = TRAVELER_LABELS[resolvedTraveler];
-  const dates = quickCards.dates || '29 dic 2026 – 21 ene 2027';
-  headerDates.textContent = travelerName ? `${travelerName} · 29 dic–21 ene` : dates;
-  welcomeHeading.textContent = travelerName
+  const travelerName = TRAVELER_LABELS[resolvedTraveler] || 'Grupo';
+  activeUserName.textContent = travelerName;
+  welcomeHeading.textContent = TRAVELER_LABELS[resolvedTraveler]
     ? `¡Hola, ${travelerName}! ¿Qué necesitas revisar?`
     : '¿Qué necesitas revisar del viaje?';
 

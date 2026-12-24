@@ -425,12 +425,40 @@ button {
 }
 
 .brand-subtitle {
-  margin: 0;
-  font-size: 0.71rem;
+  margin: 0.05rem 0 0;
+  display: flex;
+  align-items: center;
+  font-size: 0.74rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.active-user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.active-user-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+
+.brand-dates-extra {
+  display: none;
+}
+
+@media (min-width: 520px) {
+  .brand-dates-extra {
+    display: inline;
+  }
 }
 
 .header-actions {
@@ -470,11 +498,33 @@ button {
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
 
+.header-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-height: 40px;
+  padding: 0 0.62rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.header-logout-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+  border-color: var(--text-soft);
+}
+
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-full);
   border: 1px solid transparent;
   background: transparent;
@@ -970,11 +1020,12 @@ button {
     width: 48px;
   }
   .icon-btn {
-    min-height: 44px;
-    width: 44px;
+    min-height: 42px;
+    width: 42px;
   }
-  .header-pill-btn {
-    min-height: 44px;
+  .header-pill-btn,
+  .header-logout-btn {
+    min-height: 42px;
   }
 }
 
