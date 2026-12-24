@@ -1638,6 +1638,133 @@ dialog::backdrop {
   text-align: end;
 }
 
+/* Weather Tab */
+.weather-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.weather-status-text {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.weather-cards-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.weather-city-card {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.weather-city-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.weather-now-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.weather-now-temp {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.weather-now-meta {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.weather-forecast-label {
+  margin: 0.15rem 0 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.weather-days-row {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+  scrollbar-width: none;
+}
+
+.weather-days-row::-webkit-scrollbar {
+  display: none;
+}
+
+.weather-day-chip {
+  flex: 0 0 auto;
+  min-width: 4.9rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  text-align: center;
+}
+
+.weather-day-chip.is-stay {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.weather-day-date {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.weather-day-icon {
+  font-size: 1.1rem;
+  line-height: 1.1;
+}
+
+.weather-day-temps {
+  font-size: 0.76rem;
+  color: var(--text);
+}
+
+.weather-day-rain {
+  font-size: 0.68rem;
+  color: var(--indigo-text);
+}
+
+.weather-packing-tip {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  font-size: 0.8rem;
+  color: var(--text);
+  line-height: 1.38;
+}
+
 /* ==================== NATIVE <dialog> MOSTRAR EN GRANDE ==================== */
 .display-dialog {
   padding: 0;

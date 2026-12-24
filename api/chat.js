@@ -5,6 +5,10 @@ import {
   buildLocalFallbackAnswer,
   buildSystemInstruction
 } from '../server/knowledge.js';
+import { formatLiveWeatherForPrompt, getLiveWeatherSnapshot } from './weather.js';
+
+const WEATHER_QUERY_RE =
+  /(clima|tiempo|temperatura|temperaturas|pronostico|pronóstico|lluvia|llueve|fr[ií]o|calor|abrigo|chaqueta|paraguas|ropa|empacar|vestir|vestuario|grados|viento|nieve|humedad)/i;
 
 const MAX_MESSAGE_LEN = 1500;
 const MAX_HISTORY_TURNS = 12;
@@ -270,7 +274,15 @@ export default async function handler(req, res) {
   }
 
   try {
-    const systemInstruction = buildSystemInstruction(traveler);
+    let systemInstruction = buildSystemInstruction(traveler);
+    if (WEATHER_QUERY_RE.test(message)) {
+      try {
+        const snapshot = await getLiveWeatherSnapshot(false);
+        systemInstruction += formatLiveWeatherForPrompt(snapshot);
+      } catch {
+        // continuar con datos del documento maestro si Open-Meteo no responde
+      }
+    }
     const ai = new GoogleGenAI({ apiKey });
     const contents = [...history, { role: 'user', parts: [{ text: message }] }];
 

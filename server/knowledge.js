@@ -31,7 +31,7 @@ export function getMasterDocument() {
 
 export function getOfflineMasterDocument() {
   const doc = getMasterDocument();
-  const idx = doc.indexOf('\n## 10.');
+  const idx = doc.indexOf('\n## 11.');
   return idx !== -1 ? doc.slice(0, idx).trim() : doc.trim();
 }
 
@@ -691,6 +691,18 @@ export const QUICK_CARDS = {
         '- **Holafly Plan Light 25 GB c/u:** ~$101.400 CLP total.'
     },
     {
+      id: 'clima',
+      pattern: '(clima|tiempo|temperatura|temperaturas|pronostico|lluvia|llueve|frio|calor|abrigo|chaqueta|paraguas|ropa|empacar|vestir|vestuario)',
+      excludePattern: '(traje|sastre|paleta|colores)',
+      answer:
+        '### Clima, Temperaturas y Ropa por Ciudad\n\n' +
+        '- **Barcelona (30–31 dic y 19–20 ene):** **13–15 °C** día / **5–8 °C** noche. Invierno templado, brisa húmeda y pocas lluvias. *Capas + chaqueta cortaviento.*\n' +
+        '- **Estambul (31 dic – 4 ene):** **9–11 °C** día / **3–5 °C** noche. **El tramo más frío y lluvioso** (viento *Poyraz*, lloviznas). *Chaqueta impermeable/cortaviento, primera capa térmica, bufanda, gorro y zapatos resistentes al agua.*\n' +
+        '- **Ahmedabad, India (5 – 15 ene):** **28–29 °C** día / **12–15 °C** noche. **Seco y soleado (~0 % lluvia)**, tardes cálidas y noches frescas (14 ene es festival *Uttarayan*). *Algodón liviano y bloqueador de día + chal/chaqueta liviana para las noches de la boda.*\n' +
+        '- **Roma (15 – 19 ene):** **12–14 °C** día / **3–4 °C** noche. Mañanas heladas y lluvias ocasionales. *Abrigo por capas, bufanda, paraguas compacto y suela de goma para adoquines.*\n\n' +
+        '> **Tip para el carry-on de 7 kg a la ida:** viajen con la chaqueta impermeable/cortaviento y el calzado más pesado **puestos en el avión** para no gastar peso ni espacio del carry-on.'
+    },
+    {
       id: 'trabajo',
       pattern: '(trabajo|remoto|thomson|reuters|libre|libres|recuperar|horas|enzo)',
       answer:
@@ -752,6 +764,14 @@ export function buildFollowUpSuggestions(question = '', answer = '') {
       ]
     },
     {
+      match: /(clima|tiempo|temperatura|pronostico|lluvia|frio|calor|ropa|abrigo|chaqueta|empacar)/,
+      suggestions: [
+        '¿Qué equipaje y medidas podemos llevar a la ida y a la vuelta?',
+        '¿Qué colores o vestimenta corresponden a cada evento de la boda?',
+        '¿Cuál es la temperatura en Estambul y Roma?'
+      ]
+    },
+    {
       match: /(entel|roaming|esim|airalo|holafly|internet|telefono|contacto)/,
       suggestions: [
         '¿Cuál es la comparativa de precios entre Entel, Airalo y Holafly?',
@@ -790,7 +810,8 @@ const SYNONYM_GROUPS = [
   ['visa', 'visas', 'evisa', 'eta', 'pasaporte', 'inmigracion', 'migracion', 'biometrico'],
   ['vacuna', 'vacunas', 'fiebre', 'amarilla', 'salud', 'seguro', 'bogota', 'sarampion', 'cesfam', 'embajada'],
   ['entel', 'roaming', 'esim', 'chip', 'internet', 'celular', 'iphone', 'airalo', 'holafly', 'whatsapp', 'telefono', 'contacto', 'contactos'],
-  ['trabajo', 'remoto', 'thomson', 'reuters', 'libre', 'libres', 'horas', 'enzo']
+  ['trabajo', 'remoto', 'thomson', 'reuters', 'libre', 'libres', 'horas', 'enzo'],
+  ['clima', 'tiempo', 'temperatura', 'pronostico', 'lluvia', 'frio', 'calor', 'abrigo', 'chaqueta', 'ropa', 'empacar']
 ];
 
 export function buildLocalFallbackAnswer(question, customBanner = null) {
@@ -801,8 +822,8 @@ export function buildLocalFallbackAnswer(question, customBanner = null) {
     .replace(/[\u0300-\u036f]/g, '');
 
   const sections = doc.split(/\n(?=## \d+\.)/).slice(1);
-  // Omitir sección 10 (prompt interno)
-  const searchable = sections.filter((s) => !s.startsWith('## 10.'));
+  // Omitir sección 11 (prompt interno)
+  const searchable = sections.filter((s) => !s.startsWith('## 11.'));
 
   const stopWords = new Set([
     'que', 'como', 'cual', 'cuales', 'para', 'con', 'los', 'las', 'del', 'una', 'unos',

@@ -15,7 +15,8 @@ function localApiPlugin() {
           '/api/session': './api/session.js',
           '/api/logout': './api/logout.js',
           '/api/chat': './api/chat.js',
-          '/api/doc': './api/doc.js'
+          '/api/doc': './api/doc.js',
+          '/api/weather': './api/weather.js'
         };
         const target = routes[urlPath];
         if (!target) return next();

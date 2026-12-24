@@ -1,5 +1,6 @@
 const CHECKLIST_STORAGE_KEY = 'viaje_india_checklist_v1';
 const RATES_STORAGE_KEY = 'viaje_india_rates_v1';
+const WEATHER_STORAGE_KEY = 'viaje_india_weather_v1';
 
 const DEFAULT_RATES_TO_CLP = {
   INR: 11.4,   // 1 Rupia India ≈ 11,4 CLP (referencial)
@@ -379,6 +380,237 @@ export function renderDocumentsTab(container, documents = [], isOffline = false)
 
     card.append(badge, title, actions);
     container.appendChild(card);
+  }
+}
+
+export function loadCachedWeather() {
+  try {
+    return JSON.parse(localStorage.getItem(WEATHER_STORAGE_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export function clearCachedWeather() {
+  try {
+    localStorage.removeItem(WEATHER_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchAndCacheWeather(forceRefresh = false) {
+  const url = forceRefresh ? '/api/weather?refresh=1' : '/api/weather';
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  try {
+    localStorage.setItem(WEATHER_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore
+  }
+  return data;
+}
+
+export function prefetchWeather() {
+  if (!navigator.onLine) return;
+  const cached = loadCachedWeather();
+  if (cached?.updatedAt && Date.now() - Date.parse(cached.updatedAt) < 15 * 60 * 1000) {
+    return;
+  }
+  fetchAndCacheWeather(false).catch(() => {});
+}
+
+function formatShortDay(isoDate) {
+  try {
+    const d = new Date(`${isoDate}T12:00:00Z`);
+    return new Intl.DateTimeFormat('es-CL', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC'
+    }).format(d);
+  } catch {
+    return isoDate;
+  }
+}
+
+function formatUpdatedTime(iso) {
+  if (!iso) return '';
+  try {
+    return new Intl.DateTimeFormat('es-CL', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(new Date(iso));
+  } catch {
+    return '';
+  }
+}
+
+function renderWeatherCards(target, snapshot) {
+  target.replaceChildren();
+  const cities = snapshot?.cities || [];
+  if (cities.length === 0) {
+    const empty = document.createElement('article');
+    empty.className = 'guide-item';
+    const p = document.createElement('p');
+    p.className = 'guide-item-meta';
+    p.textContent = 'Aún no hay pronóstico en caché. Conéctate un momento y toca "Actualizar en vivo".';
+    empty.appendChild(p);
+    target.appendChild(empty);
+    return;
+  }
+
+  for (const city of cities) {
+    const card = document.createElement('article');
+    card.className = 'weather-city-card';
+
+    const top = document.createElement('div');
+    top.className = 'weather-city-top';
+
+    const left = document.createElement('div');
+    const title = document.createElement('h2');
+    title.className = 'guide-item-title';
+    title.textContent = `${city.flag} ${city.name}`;
+    const stay = document.createElement('span');
+    stay.className = 'guide-item-badge';
+    stay.textContent = city.stayLabel;
+    left.append(stay, title);
+
+    top.appendChild(left);
+
+    if (city.current) {
+      const nowBox = document.createElement('div');
+      nowBox.className = 'weather-now-box';
+      const temp = document.createElement('strong');
+      temp.className = 'weather-now-temp';
+      temp.textContent = `${city.current.icon} ${city.current.temp}°C`;
+      const cond = document.createElement('span');
+      cond.className = 'weather-now-meta';
+      cond.textContent = `${city.current.condition} · Sens. ${city.current.feelsLike}°C · ${city.current.windKmh} km/h`;
+      nowBox.append(temp, cond);
+      top.appendChild(nowBox);
+    }
+
+    card.appendChild(top);
+
+    if (Array.isArray(city.forecast) && city.forecast.length > 0) {
+      const subLabel = document.createElement('p');
+      subLabel.className = 'weather-forecast-label';
+      subLabel.textContent = city.hasTripForecast
+        ? 'Pronóstico en vivo para nuestras fechas:'
+        : 'Pronóstico próximos días (en vivo):';
+      card.appendChild(subLabel);
+
+      const daysRow = document.createElement('div');
+      daysRow.className = 'weather-days-row';
+
+      for (const day of city.forecast) {
+        const chip = document.createElement('div');
+        chip.className = `weather-day-chip${day.isStayDay ? ' is-stay' : ''}`;
+
+        const dLabel = document.createElement('span');
+        dLabel.className = 'weather-day-date';
+        dLabel.textContent = formatShortDay(day.date);
+
+        const dIcon = document.createElement('span');
+        dIcon.className = 'weather-day-icon';
+        dIcon.textContent = day.icon;
+
+        const dTemps = document.createElement('strong');
+        dTemps.className = 'weather-day-temps';
+        dTemps.textContent = `${day.max}° / ${day.min}°`;
+
+        const dRain = document.createElement('span');
+        dRain.className = 'weather-day-rain';
+        dRain.textContent = day.rainProb != null ? `💧 ${day.rainProb}%` : '';
+
+        chip.append(dLabel, dIcon, dTemps, dRain);
+        daysRow.appendChild(chip);
+      }
+
+      card.appendChild(daysRow);
+    }
+
+    const avg = document.createElement('p');
+    avg.className = 'guide-item-meta';
+    avg.textContent = `Promedio histórico: ${city.climateAvg}`;
+
+    const tip = document.createElement('p');
+    tip.className = 'weather-packing-tip';
+    tip.textContent = `🧥 ${city.packingTip}`;
+
+    card.append(avg, tip);
+    target.appendChild(card);
+  }
+}
+
+export function renderWeatherTab(container, { isOffline = false, onToast } = {}) {
+  container.replaceChildren();
+
+  const topBar = document.createElement('div');
+  topBar.className = 'weather-header-bar';
+
+  const statusText = document.createElement('span');
+  statusText.className = 'weather-status-text';
+
+  const refreshBtn = document.createElement('button');
+  refreshBtn.type = 'button';
+  refreshBtn.className = 'mini-action-btn';
+  refreshBtn.textContent = 'Actualizar en vivo';
+
+  topBar.append(statusText, refreshBtn);
+  container.appendChild(topBar);
+
+  const cardsWrap = document.createElement('div');
+  cardsWrap.className = 'weather-cards-wrap';
+  container.appendChild(cardsWrap);
+
+  const applySnapshot = (snap, fromCache = false) => {
+    const stamp = formatUpdatedTime(snap?.updatedAt);
+    statusText.textContent = snap?.live
+      ? `${fromCache ? 'Último pronóstico guardado' : 'En vivo'} (${snap.source || 'Open-Meteo'})${stamp ? ` · ${stamp}` : ''}`
+      : 'Referencia histórica del viaje (sin datos en vivo aún)';
+    renderWeatherCards(cardsWrap, snap);
+  };
+
+  const cached = loadCachedWeather();
+  if (cached) {
+    applySnapshot(cached, true);
+  } else {
+    statusText.textContent = isOffline
+      ? 'Sin conexión · Conéctate una vez para guardar el pronóstico en vivo'
+      : 'Cargando pronóstico en vivo (Open-Meteo)…';
+  }
+
+  const runFetch = async (force) => {
+    if (!navigator.onLine) {
+      onToast?.('Sin conexión · Mostrando último pronóstico guardado');
+      return;
+    }
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = 'Actualizando…';
+    try {
+      const fresh = await fetchAndCacheWeather(force);
+      applySnapshot(fresh, false);
+      if (force) onToast?.('Pronóstico actualizado ✓');
+    } catch {
+      if (!cached) {
+        statusText.textContent = 'No se pudo conectar con Open-Meteo ahora.';
+      } else {
+        onToast?.('No se pudo actualizar · Mostrando caché');
+      }
+    } finally {
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = 'Actualizar en vivo';
+    }
+  };
+
+  refreshBtn.addEventListener('click', () => runFetch(true));
+
+  if (!isOffline && (!cached || Date.now() - Date.parse(cached.updatedAt || 0) > 15 * 60 * 1000)) {
+    runFetch(false);
   }
 }
 

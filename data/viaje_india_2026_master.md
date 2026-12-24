@@ -167,12 +167,30 @@ Tipo: **e-Tourist Visa (30 días, entradas múltiples)** · Arancel pagado: USD 
   * **Desde el extranjero:** **`+56 2 2927 4025`** (`+56229274025`)
   * **WhatsApp Entel (desde Chile y el extranjero):** **`+56 9 3407 2243`** (`+56934072243`)
 
-## 8. Plan de Trabajo Remoto (Thomson Reuters — Francisco)
+## 8. Clima, Temperaturas y Estrategia de Vestuario
+
+El viaje cruza **dos climas muy distintos**: invierno mediterráneo/húmedo en Europa y Turquía (3 a 15 °C, con viento y lluvias en Estambul y Roma) frente a invierno seco y soleado en Ahmedabad, India (días cálidos de 28–29 °C y noches frescas de 12–15 °C).
+
+| Ciudad y fechas de estadía | Máx. día | Mín. noche | Lluvia / viento y ambiente | Vestuario recomendado |
+| ----- | ----- | ----- | ----- | ----- |
+| **Barcelona** *(30–31 dic y 19–20 ene)* | **13–15 °C** | **5–8 °C** | Invierno mediterráneo templado, bastante sol; brisa húmeda que enfría al caer la tarde; lluvia baja (4–6 días/mes). | Capas + chaqueta/parka cortaviento liviana, chaleco, jeans y zapatillas cómodas para caminar. |
+| **Estambul** *(31 dic – 4 ene)* | **9–11 °C** | **3–5 °C** | **El tramo más frío y lluvioso** (9–12 días de lluvia/mes). Viento frío *Poyraz* del Mar Negro aumenta sensación de frío; lloviznas frecuentes y rara vez aguanieve. | Chaqueta impermeable y cortaviento, primera capa térmica, bufanda, gorro, guantes y calzado cerrado resistente al agua con buena suela (calles adoquinadas resbalosas). |
+| **Ahmedabad, India** *(5 – 15 ene)* | **28–29 °C** | **12–15 °C** | **Mejor época del año:** seco, despejado, casi **0 % de lluvia**. Tardes cálidas de sol fuerte y **noches/madrugadas frescas** (14 ene es el festival de volantines *Uttarayan*). | Día: algodón liviano, manga corta, lentes de sol y bloqueador. Noche/boda (Sangeet, Dosa Evening, vuelo 05:00): chal, pashmina, sweater o chaqueta liviana. |
+| **Roma** *(15 – 19 ene)* | **12–14 °C** | **3–4 °C** | Invierno fresco con mañanas muy frías (posible escarcha leve) y lluvias ocasionales (7–10 días/mes). | Parka/abrigo por capas, bufanda, guantes, paraguas compacto y zapatos cómodos impermeables con suela de goma para adoquines (*sampietrini*). |
+
+### Estrategia práctica para el carry-on de 7 kg a la ida
+
+* **Usar el abrigo puesto en los vuelos de ida:** viajar con la **chaqueta impermeable/cortaviento** (o parka plegable ultraliviana) y el calzado más pesado puestos en el cuerpo para no consumir peso ni volumen de la maleta de cabina (`55 × 35 × 20 cm`, máx. **7 kg**).
+* **Sistema de capas versátiles:** 1–2 primeras capas térmicas livianas + 1 polar/sweater compacto sirven tanto para Estambul y Roma como para las noches frescas en Ahmedabad.
+* **En la boda en India (7–10 ene):** los eventos de tarde (*Mehndi* 14:30, *Haldi* 14:00, ceremonia 15:00) serán cálidos (~25–28 °C), pero al anochecer (*Dosa Evening*, *Sangeet* 19:30) baja a ~14–16 °C; conviene llevar un chal o capa liviana encima del atuendo festivo.
+* **Pronóstico en vivo:** la aplicación web consulta automáticamente los datos meteorológicos actualizados de **Open-Meteo (ECMWF/NOAA)** en la pestaña **Clima** de la Guía Rápida (y al preguntarle al asistente por el tiempo de hoy o de las fechas del viaje).
+
+## 9. Plan de Trabajo Remoto (Thomson Reuters — Francisco)
 
 * **Días libres solicitados:** Jueves **31 de diciembre de 2026** y lunes **4 de enero de 2027** (respaldo y cobertura coordinada con **Enzo Lepe**).
 * **Días con recuperación de horas de la mañana durante la tarde:** Miércoles **30 de diciembre de 2026**, viernes **15 de enero**, lunes **18 de enero** y miércoles **20 de enero de 2027**.
 
-## 9. Checklist de Datos Pendientes antes de Desplegar la Web Privada
+## 10. Checklist de Datos Pendientes antes de Desplegar la Web Privada
 
 Solo quedan estos 4 puntos que no están en el correo ni calendario de Francisco (probablemente en correos de María Pía, Carolina o Claudio):
 
@@ -181,7 +199,7 @@ Solo quedan estos 4 puntos que no están en el correo ni calendario de Francisco
 3. **PNR familiar de Pegasus (`PC1092`):** verificar el código de reserva propio de la familia (el capturado `2JEYCA` corresponde al ticket de Claudio) y confirmar que también muestre tarifa `BNDL` (20 kg).
 4. **Direcciones exactas de los salones del matrimonio** (7–10 ene) y e-Visas de Claudio y Rocío si confirman viaje a India.
 
-## 10. Prompt de Sistema Listo para tu Web Privada (Antigravity IDE + Gemini API)
+## 11. Prompt de Sistema Listo para tu Web Privada (Antigravity IDE + Gemini API)
 
 Usa este texto en `system_instruction` (recomendado con `gemini-2.5-flash`) adjuntando este documento maestro completo como contexto:
 

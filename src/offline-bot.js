@@ -19,7 +19,8 @@ const SYNONYM_GROUPS = [
   ['vacuna', 'vacunas', 'fiebre', 'amarilla', 'salud', 'seguro', 'sarampion', 'srp', 'embajada', 'medico'],
   ['roaming', 'esim', 'chip', 'internet', 'celular', 'celulares', 'whatsapp', 'telefono', 'contacto', 'contactos', 'emergencia'],
   ['trabajo', 'remoto', 'libre', 'libres', 'horas', 'oficina'],
-  ['pendiente', 'pendientes', 'falta', 'faltan', 'completar', 'checklist']
+  ['pendiente', 'pendientes', 'falta', 'faltan', 'completar', 'checklist'],
+  ['clima', 'tiempo', 'temperatura', 'temperaturas', 'pronostico', 'lluvia', 'frio', 'calor', 'abrigo', 'chaqueta', 'ropa', 'empacar']
 ];
 
 function norm(str) {
@@ -148,13 +149,33 @@ function searchOfflineDocument(question, offlineDoc) {
   return best.map((b) => b.chunk).join('\n\n---\n\n');
 }
 
-export function answerOffline(question, { offlineDoc, quickCards, traveler = 'todos' } = {}) {
+function formatCachedWeatherSnippet(cachedWeather) {
+  if (!cachedWeather?.live || !Array.isArray(cachedWeather.cities)) return '';
+  const rows = cachedWeather.cities
+    .filter((c) => c.liveOk && c.current)
+    .map((c) => {
+      const days = (c.forecast || [])
+        .slice(0, 3)
+        .map((d) => `${d.date.slice(5)}: ${d.min}–${d.max}°C ${d.icon}`)
+        .join(' · ');
+      return `- **${c.name}:** ahora ${c.current.temp}°C (${c.current.condition})${days ? ` · ${days}` : ''}`;
+    });
+  if (rows.length === 0) return '';
+  return `\n\n**Último pronóstico en vivo guardado en tu celular:**\n${rows.join('\n')}`;
+}
+
+export function answerOffline(
+  question,
+  { offlineDoc, quickCards, traveler = 'todos', cachedWeather = null } = {}
+) {
   const qNorm = norm(question);
 
   const structured = matchServerIntents(qNorm, quickCards, traveler);
   if (structured) {
+    const isWeatherQ = /(clima|tiempo|temperatura|temperaturas|pronostico|lluvia|frio|calor|abrigo|chaqueta|ropa|empacar)/.test(qNorm);
+    const extraWeather = isWeatherQ ? formatCachedWeatherSnippet(cachedWeather) : '';
     return {
-      text: structured,
+      text: `${structured}${extraWeather}`,
       suggestions: buildOfflineFollowUps(question, quickCards)
     };
   }

@@ -2,10 +2,14 @@ import { preloadSanitizer, renderSafeMarkdown } from './sanitize.js';
 import { computeNextMilestone, extractChatActions } from './smart-actions.js';
 import { answerOffline } from './offline-bot.js';
 import {
+  clearCachedWeather,
+  loadCachedWeather,
+  prefetchWeather,
   renderChecklistTab,
   renderDocumentsTab,
   renderPendingTab,
-  renderUtilitiesTab
+  renderUtilitiesTab,
+  renderWeatherTab
 } from './guide-extras.js';
 
 const SECTION_ICONS = {
@@ -15,6 +19,7 @@ const SECTION_ICONS = {
   matrimonio: '💍',
   visas: '🛂',
   contactos: '📞',
+  clima: '🌤️',
   checklist: '✅',
   utilidades: '🕒',
   documentos: '📄',
@@ -22,6 +27,12 @@ const SECTION_ICONS = {
 };
 
 const EXTRA_GUIDE_TABS = [
+  {
+    id: 'clima',
+    shortTitle: 'Clima',
+    subtitle: 'Pronóstico en vivo (Open-Meteo) + guía de vestuario por ciudad',
+    prompt: '¿Qué temperaturas, lluvia y ropa recomiendas para Barcelona, Estambul, Ahmedabad y Roma con el pronóstico actual?'
+  },
   {
     id: 'checklist',
     shortTitle: 'Checklist',
@@ -521,8 +532,9 @@ async function enterApp(quickCards, geminiConfigured, travelerFromServer) {
     resumeChatBar.hidden = true;
   }
 
-  // Precargar sanitizador en segundo plano (Safari iOS) para que funcione en modo avión
+  // Precargar sanitizador (Safari iOS) y pronóstico en vivo en segundo plano para uso offline
   preloadSanitizer();
+  prefetchWeather();
 
   showWelcomeView();
 
@@ -620,6 +632,11 @@ function renderQuickCards() {
       title: s.title,
       subtitle: s.subtitle
     })),
+    {
+      id: 'clima',
+      title: 'Clima en vivo',
+      subtitle: 'Pronóstico actual + qué ropa empacar'
+    },
     {
       id: 'checklist',
       title: 'Checklist viaje',
@@ -727,7 +744,9 @@ function renderGuideSection(sectionId) {
   const extra = EXTRA_GUIDE_TABS.find((t) => t.id === sectionId);
   if (extra) {
     guideSubtitle.textContent = extra.subtitle;
-    if (sectionId === 'checklist') {
+    if (sectionId === 'clima') {
+      renderWeatherTab(guideBody, { isOffline: state.isOffline, onToast: showToast });
+    } else if (sectionId === 'checklist') {
       renderChecklistTab(guideBody, state.quickCards?.checklist || [], showToast);
     } else if (sectionId === 'utilidades') {
       renderUtilitiesTab(guideBody);
@@ -1065,7 +1084,8 @@ async function sendQuestion(rawText) {
       const localRes = answerOffline(message, {
         offlineDoc: state.quickCards?.offlineDoc || '',
         quickCards: state.quickCards,
-        traveler: state.traveler
+        traveler: state.traveler,
+        cachedWeather: loadCachedWeather()
       });
       await finishAssistantReply(shell, message, localRes.text, localRes.suggestions, {
         offline: true
@@ -1135,7 +1155,8 @@ async function sendQuestion(rawText) {
       const localRes = answerOffline(message, {
         offlineDoc: state.quickCards?.offlineDoc || '',
         quickCards: state.quickCards,
-        traveler: state.traveler
+        traveler: state.traveler,
+        cachedWeather: loadCachedWeather()
       });
       const textWithNote =
         '> *Sin señal estable con el servidor — respondido instantáneamente en modo offline.*\n\n' +
@@ -1196,6 +1217,7 @@ logoutBtn.addEventListener('click', async () => {
     // ignore
   }
   clearOfflineGuide();
+  clearCachedWeather();
   clearSavedMessages(state.traveler);
   state.history = [];
   state.messages = [];
