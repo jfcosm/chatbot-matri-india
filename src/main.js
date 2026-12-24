@@ -536,17 +536,6 @@ async function sendQuestion(rawText) {
   appendUserMessage(message);
   const shell = createAssistantMessageShell();
   let accumulated = '';
-  let renderPending = false;
-
-  const scheduleRender = () => {
-    if (renderPending) return;
-    renderPending = true;
-    requestAnimationFrame(async () => {
-      renderPending = false;
-      await renderSafeMarkdown(shell.content, accumulated);
-      scrollToBottom(false);
-    });
-  };
 
   try {
     const res = await fetch('/api/chat', {
@@ -566,82 +555,19 @@ async function sendQuestion(rawText) {
       return;
     }
 
+    const data = await res.json().catch(() => null);
+
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || 'No se pudo procesar tu consulta.');
+      throw new Error(data?.error || `Error del servidor (HTTP ${res.status}). Intenta de nuevo.`);
     }
 
-    const contentType = (res.headers.get('content-type') || '').toLowerCase();
-    if (contentType.includes('application/json')) {
-      const json = await res.json().catch(() => ({}));
-      if (json.error) throw new Error(json.error);
-      if (json.text) accumulated = json.text;
-    } else if (res.body && typeof res.body.getReader === 'function') {
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      const processFrames = (flushAll = false) => {
-        const normalized = buffer.replace(/\r\n/g, '\n');
-        const frames = normalized.split('\n\n');
-        buffer = flushAll ? '' : frames.pop() || '';
-
-        for (const frame of frames) {
-          const dataLines = frame
-            .split('\n')
-            .filter((l) => l.startsWith('data:'))
-            .map((l) => l.slice(5).trim());
-          if (dataLines.length === 0) continue;
-
-          let evt;
-          try {
-            evt = JSON.parse(dataLines.join('\n'));
-          } catch {
-            continue;
-          }
-
-          if (evt.error) {
-            throw new Error(evt.error);
-          }
-
-          if (evt.text) {
-            accumulated += evt.text;
-            scheduleRender();
-          }
-        }
-      };
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        processFrames(false);
-      }
-
-      buffer += decoder.decode();
-      if (buffer.trim()) {
-        processFrames(true);
-      }
-    } else {
-      // Fallback para navegadores sin ReadableStream en fetch
-      const rawText = await res.text();
-      for (const frame of rawText.replace(/\r\n/g, '\n').split('\n\n')) {
-        const line = frame.split('\n').find((l) => l.startsWith('data:'));
-        if (!line) continue;
-        try {
-          const evt = JSON.parse(line.slice(5).trim());
-          if (evt.error) throw new Error(evt.error);
-          if (evt.text) accumulated += evt.text;
-        } catch (parseErr) {
-          if (parseErr instanceof Error && !parseErr.message.includes('JSON')) {
-            throw parseErr;
-          }
-        }
-      }
+    if (data?.error) {
+      throw new Error(data.error);
     }
 
-    if (!accumulated.trim()) {
-      accumulated = 'No recibí texto de respuesta. Intenta preguntar nuevamente.';
+    accumulated = typeof data?.text === 'string' ? data.text.trim() : '';
+    if (!accumulated) {
+      throw new Error('No recibí texto de respuesta. Intenta preguntar nuevamente.');
     }
 
     await renderSafeMarkdown(shell.content, accumulated);
@@ -658,7 +584,11 @@ async function sendQuestion(rawText) {
     scrollToBottom(true);
   } catch (err) {
     shell.row.classList.add('is-error');
-    shell.content.textContent = err?.message || 'Error de conexión al consultar el asistente.';
+    const rawMsg = err?.message || '';
+    shell.content.textContent =
+      rawMsg === 'Load failed' || rawMsg === 'Failed to fetch'
+        ? 'Se interrumpió la conexión con el servidor. Revisa tu señal e intenta de nuevo.'
+        : rawMsg || 'Error de conexión al consultar el asistente.';
     scrollToBottom(true);
   } finally {
     state.isStreaming = false;

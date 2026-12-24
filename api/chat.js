@@ -5,6 +5,8 @@ import { buildLocalFallbackAnswer, buildSystemInstruction } from '../server/know
 const MAX_MESSAGE_LEN = 1500;
 const MAX_HISTORY_TURNS = 12;
 
+let cachedWorkingModel = null;
+
 function sanitizeHistory(rawHistory) {
   if (!Array.isArray(rawHistory)) return [];
   const cleaned = [];
@@ -19,16 +21,11 @@ function sanitizeHistory(rawHistory) {
   return cleaned;
 }
 
-function writeSse(res, payload) {
-  res.write(`data: ${JSON.stringify(payload)}\n\n`);
-}
-
 function extractErrorInfo(err) {
   const status = typeof err?.status === 'number' ? err.status : null;
   let detail = typeof err?.message === 'string' ? err.message : '';
   let apiStatus = '';
 
-  // @google/genai a veces embebe el JSON de error dentro de err.message
   if (detail.trim().startsWith('{')) {
     try {
       const parsed = JSON.parse(detail);
@@ -79,8 +76,6 @@ function formatFriendlyError(err) {
     : 'Ocurrió un problema al consultar a Gemini. Intenta de nuevo en unos segundos.';
 }
 
-let cachedWorkingModel = null;
-
 function parseGeminiVersion(modelId) {
   const m = modelId.match(/gemini-(\d+)(?:\.(\d+))?/i);
   if (!m) return 0;
@@ -123,15 +118,15 @@ async function discoverActiveModels(ai) {
   return found.slice(0, 3);
 }
 
-function extractChunkText(chunk) {
+function extractResponseText(response) {
   try {
-    if (typeof chunk?.text === 'string' && chunk.text.length > 0) {
-      return chunk.text;
+    if (typeof response?.text === 'string' && response.text.trim().length > 0) {
+      return response.text;
     }
   } catch {
     // fallback to manual parts scan
   }
-  const parts = chunk?.candidates?.[0]?.content?.parts;
+  const parts = response?.candidates?.[0]?.content?.parts;
   if (!Array.isArray(parts)) return '';
   let out = '';
   for (const p of parts) {
@@ -142,61 +137,27 @@ function extractChunkText(chunk) {
   return out;
 }
 
-async function tryModelStream({ ai, model, contents, systemInstruction, res }) {
-  let emittedAny = false;
-  let lastFinishReason = '';
-  let blockReason = '';
-
+async function tryGenerate({ ai, model, contents, systemInstruction }) {
   try {
-    const stream = await ai.models.generateContentStream({
+    const response = await ai.models.generateContent({
       model,
       contents,
       config: {
         systemInstruction,
-        temperature: 0.2
+        temperature: 0.2,
+        maxOutputTokens: 1400
       }
     });
 
-    for await (const chunk of stream) {
-      if (chunk?.promptFeedback?.blockReason) {
-        blockReason = chunk.promptFeedback.blockReason;
-      }
-      const fr = chunk?.candidates?.[0]?.finishReason;
-      if (fr) lastFinishReason = fr;
-
-      const text = extractChunkText(chunk);
-      if (text) {
-        emittedAny = true;
-        writeSse(res, { text, mode: 'gemini', model });
-      }
-    }
-
-    if (emittedAny) {
+    const text = extractResponseText(response).trim();
+    if (text) {
       cachedWorkingModel = model;
-      return { ok: true, model };
-    }
-
-    // Respaldo no-streaming si el stream terminó sin chunks de texto
-    const single = await ai.models.generateContent({
-      model,
-      contents,
-      config: {
-        systemInstruction,
-        temperature: 0.2
-      }
-    });
-    const singleText = extractChunkText(single);
-    if (singleText) {
-      writeSse(res, { text: singleText, mode: 'gemini', model });
-      cachedWorkingModel = model;
-      return { ok: true, model };
+      return { ok: true, text, model };
     }
 
     const reason =
-      single?.promptFeedback?.blockReason ||
-      single?.candidates?.[0]?.finishReason ||
-      blockReason ||
-      lastFinishReason ||
+      response?.promptFeedback?.blockReason ||
+      response?.candidates?.[0]?.finishReason ||
       'sin contenido';
     const emptyErr = new Error(`Respuesta vacía desde ${model} (${reason})`);
     emptyErr.code = 'EMPTY_RESPONSE';
@@ -206,14 +167,13 @@ async function tryModelStream({ ai, model, contents, systemInstruction, res }) {
   } catch (err) {
     const { status, apiStatus } = extractErrorInfo(err);
     const retryable =
-      !emittedAny &&
-      (status === 404 || status === 503 || apiStatus === 'NOT_FOUND' || apiStatus === 'UNAVAILABLE');
+      status === 404 || status === 503 || apiStatus === 'NOT_FOUND' || apiStatus === 'UNAVAILABLE';
     console.error(`[api/chat] Error with model ${model}:`, status, apiStatus, err?.message || err);
     return { ok: false, err, retryable };
   }
 }
 
-async function streamWithFallback({ ai, primaryModel, contents, systemInstruction, res }) {
+async function generateWithFallback({ ai, primaryModel, contents, systemInstruction }) {
   const initialCandidates = Array.from(
     new Set([cachedWorkingModel, primaryModel, 'gemini-flash-latest'].filter(Boolean))
   );
@@ -223,19 +183,18 @@ async function streamWithFallback({ ai, primaryModel, contents, systemInstructio
 
   for (const model of initialCandidates) {
     tried.add(model);
-    const result = await tryModelStream({ ai, model, contents, systemInstruction, res });
-    if (result.ok) return result.model;
+    const result = await tryGenerate({ ai, model, contents, systemInstruction });
+    if (result.ok) return result;
     lastErr = result.err;
     if (!result.retryable) throw result.err;
   }
 
-  // Consultar una sola vez los modelos habilitados para esta API key
   const discovered = await discoverActiveModels(ai);
   for (const model of discovered) {
     if (tried.has(model)) continue;
     tried.add(model);
-    const result = await tryModelStream({ ai, model, contents, systemInstruction, res });
-    if (result.ok) return result.model;
+    const result = await tryGenerate({ ai, model, contents, systemInstruction });
+    if (result.ok) return result;
     lastErr = result.err;
     if (!result.retryable) throw result.err;
   }
@@ -281,17 +240,9 @@ export default async function handler(req, res) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   const primaryModel = (process.env.GEMINI_MODEL || 'gemini-flash-latest').trim();
 
-  res.statusCode = 200;
-  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('Connection', 'keep-alive');
-  res.setHeader('X-Accel-Buffering', 'no');
-
   if (!apiKey) {
     const fallback = buildLocalFallbackAnswer(message);
-    writeSse(res, { text: fallback, mode: 'local' });
-    writeSse(res, { done: true, mode: 'local' });
-    return res.end();
+    return sendJson(res, 200, { text: fallback, mode: 'local' });
   }
 
   try {
@@ -299,13 +250,10 @@ export default async function handler(req, res) {
     const ai = new GoogleGenAI({ apiKey });
     const contents = [...history, { role: 'user', parts: [{ text: message }] }];
 
-    const usedModel = await streamWithFallback({ ai, primaryModel, contents, systemInstruction, res });
-
-    writeSse(res, { done: true, mode: 'gemini', model: usedModel });
-    res.end();
+    const result = await generateWithFallback({ ai, primaryModel, contents, systemInstruction });
+    return sendJson(res, 200, { text: result.text, mode: 'gemini', model: result.model });
   } catch (err) {
     console.error('[api/chat] Final Gemini error:', err?.status, err?.code, err?.message || err);
-    writeSse(res, { error: formatFriendlyError(err) });
-    res.end();
+    return sendJson(res, 200, { error: formatFriendlyError(err) });
   }
 }
