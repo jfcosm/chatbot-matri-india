@@ -85,15 +85,19 @@ function parseGeminiVersion(modelId) {
 function scoreDiscoveredModel(modelId) {
   const lower = modelId.toLowerCase();
   let score = parseGeminiVersion(lower) * 10;
-  if (lower.includes('flash')) score += 500;
-  if (!lower.includes('lite')) score += 40;
+  if (lower.includes('flash') && lower.includes('lite')) {
+    score += 700; // 15 RPM / 500 RPD en nivel gratuito
+  } else if (lower.includes('flash')) {
+    score += 500; // 5 RPM / 20 RPD en nivel gratuito
+  }
   if (!lower.includes('preview') && !lower.includes('exp')) score += 20;
   if (lower.includes('latest')) score += 15;
   return score;
 }
 
 async function discoverActiveModels(ai) {
-  const EXCLUDE = /(embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|aqa|live|transcribe|vision|lyria|gemma|bison|gecko|learnlm|customtools)/i;
+  const EXCLUDE =
+    /(embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|aqa|live|transcribe|vision|lyria|gemma|bison|gecko|learnlm|customtools|decision|nano|genie|omni|helium|neon|hydrogen|carbon|antigravity)/i;
   const found = [];
 
   try {
@@ -107,7 +111,7 @@ async function discoverActiveModels(ai) {
         continue;
       }
       found.push(id);
-      if (found.length >= 25) break;
+      if (found.length >= 30) break;
     }
   } catch (err) {
     console.error('[api/chat] models.list() failed:', err?.status, err?.message || err);
@@ -115,7 +119,7 @@ async function discoverActiveModels(ai) {
   }
 
   found.sort((a, b) => scoreDiscoveredModel(b) - scoreDiscoveredModel(a));
-  return found.slice(0, 3);
+  return found.slice(0, 4);
 }
 
 function extractResponseText(response) {
@@ -250,7 +254,7 @@ export default async function handler(req, res) {
       : session.traveler || 'todos';
   const history = sanitizeHistory(body?.history);
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  const primaryModel = (process.env.GEMINI_MODEL || 'gemini-flash-latest').trim();
+  const primaryModel = (process.env.GEMINI_MODEL || 'gemini-flash-lite-latest').trim();
 
   if (!apiKey) {
     const fallback = buildLocalFallbackAnswer(message);
