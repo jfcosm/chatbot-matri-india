@@ -76,43 +76,118 @@ function formatFriendlyError(err) {
     : 'Ocurrió un problema al consultar a Gemini. Intenta de nuevo en unos segundos.';
 }
 
-async function streamWithFallback({ ai, primaryModel, contents, systemInstruction, res }) {
-  const candidates = Array.from(
-    new Set([primaryModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])
-  );
+let cachedWorkingModel = null;
 
-  let lastErr;
-  for (let i = 0; i < candidates.length; i += 1) {
-    const model = candidates[i];
-    let emittedAny = false;
-    try {
-      const stream = await ai.models.generateContentStream({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          temperature: 0.2
-        }
-      });
+function parseGeminiVersion(modelId) {
+  const m = modelId.match(/gemini-(\d+)(?:\.(\d+))?/i);
+  if (!m) return 0;
+  return Number(m[1]) * 100 + Number(m[2] || 0);
+}
 
-      for await (const chunk of stream) {
-        const text = chunk?.text;
-        if (text) {
-          emittedAny = true;
-          writeSse(res, { text, mode: 'gemini' });
-        }
+function scoreDiscoveredModel(modelId) {
+  const lower = modelId.toLowerCase();
+  let score = parseGeminiVersion(lower) * 10;
+  if (lower.includes('flash')) score += 500;
+  if (!lower.includes('lite')) score += 40;
+  if (!lower.includes('preview') && !lower.includes('exp')) score += 20;
+  if (lower.includes('latest')) score += 15;
+  return score;
+}
+
+async function discoverActiveModels(ai) {
+  const EXCLUDE = /(embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|aqa|live|transcribe|vision-only)/i;
+  const found = [];
+
+  try {
+    const pager = await ai.models.list();
+    for await (const m of pager) {
+      const rawName = typeof m?.name === 'string' ? m.name : '';
+      const id = rawName.replace(/^models\//, '');
+      if (!id.toLowerCase().startsWith('gemini-')) continue;
+      if (EXCLUDE.test(id)) continue;
+      if (Array.isArray(m.supportedActions) && !m.supportedActions.includes('generateContent')) {
+        continue;
       }
-      return;
-    } catch (err) {
-      lastErr = err;
-      const { status, apiStatus } = extractErrorInfo(err);
-      const retryable = !emittedAny && (status === 404 || status === 503 || apiStatus === 'NOT_FOUND' || apiStatus === 'UNAVAILABLE');
-      console.error(`[api/chat] Error with model ${model}:`, status, apiStatus, err?.message || err);
-      if (!retryable || i === candidates.length - 1) {
-        throw err;
+      found.push(id);
+    }
+  } catch (err) {
+    console.error('[api/chat] models.list() failed:', err?.status, err?.message || err);
+    return [];
+  }
+
+  found.sort((a, b) => scoreDiscoveredModel(b) - scoreDiscoveredModel(a));
+  return found.slice(0, 4);
+}
+
+async function tryModelStream({ ai, model, contents, systemInstruction, res }) {
+  let emittedAny = false;
+  try {
+    const stream = await ai.models.generateContentStream({
+      model,
+      contents,
+      config: {
+        systemInstruction,
+        temperature: 0.2
+      }
+    });
+
+    for await (const chunk of stream) {
+      const text = chunk?.text;
+      if (text) {
+        emittedAny = true;
+        writeSse(res, { text, mode: 'gemini' });
       }
     }
+
+    cachedWorkingModel = model;
+    return { ok: true };
+  } catch (err) {
+    const { status, apiStatus } = extractErrorInfo(err);
+    const retryable =
+      !emittedAny &&
+      (status === 404 || status === 503 || apiStatus === 'NOT_FOUND' || apiStatus === 'UNAVAILABLE');
+    console.error(`[api/chat] Error with model ${model}:`, status, apiStatus, err?.message || err);
+    return { ok: false, err, retryable };
   }
+}
+
+async function streamWithFallback({ ai, primaryModel, contents, systemInstruction, res }) {
+  const staticCandidates = Array.from(
+    new Set(
+      [
+        cachedWorkingModel,
+        primaryModel,
+        'gemini-flash-latest',
+        'gemini-3.6-flash',
+        'gemini-3-flash-preview',
+        'gemini-flash-lite-latest',
+        'gemini-2.5-flash'
+      ].filter(Boolean)
+    )
+  );
+
+  const tried = new Set();
+  let lastErr;
+
+  for (const model of staticCandidates) {
+    tried.add(model);
+    const result = await tryModelStream({ ai, model, contents, systemInstruction, res });
+    if (result.ok) return;
+    lastErr = result.err;
+    if (!result.retryable) throw result.err;
+  }
+
+  // Si todos los alias/IDs estáticos dieron 404/503, consultamos los modelos habilitados para esta API key
+  const discovered = await discoverActiveModels(ai);
+  for (const model of discovered) {
+    if (tried.has(model)) continue;
+    tried.add(model);
+    const result = await tryModelStream({ ai, model, contents, systemInstruction, res });
+    if (result.ok) return;
+    lastErr = result.err;
+    if (!result.retryable) throw result.err;
+  }
+
   throw lastErr;
 }
 
@@ -152,7 +227,7 @@ export default async function handler(req, res) {
       : session.traveler || 'todos';
   const history = sanitizeHistory(body?.history);
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  const primaryModel = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  const primaryModel = (process.env.GEMINI_MODEL || 'gemini-flash-latest').trim();
 
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
