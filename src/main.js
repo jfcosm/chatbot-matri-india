@@ -9,10 +9,35 @@ const SECTION_ICONS = {
   contactos: '📞'
 };
 
+const TRAVELER_LABELS = {
+  francisco: 'Francisco',
+  mariapia: 'María Pía',
+  claudio: 'Claudio',
+  rocio: 'Rocío'
+};
+
+function loadSavedTraveler() {
+  try {
+    const saved = localStorage.getItem('viaje_india_traveler');
+    return saved && TRAVELER_LABELS[saved] ? saved : '';
+  } catch {
+    return '';
+  }
+}
+
+function saveTraveler(id) {
+  if (!id || !TRAVELER_LABELS[id]) return;
+  try {
+    localStorage.setItem('viaje_india_traveler', id);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 const state = {
   quickCards: null,
   geminiConfigured: true,
-  traveler: localStorage.getItem('viaje_india_traveler') || 'todos',
+  traveler: loadSavedTraveler(),
   history: [],
   isStreaming: false,
   pinVisible: false,
@@ -25,6 +50,7 @@ const lockScreen = document.getElementById('lock-screen');
 const appShell = document.getElementById('app-shell');
 
 const pinForm = document.getElementById('pin-form');
+const whoRadios = Array.from(document.querySelectorAll('input[name="traveler"]'));
 const pinShell = document.getElementById('pin-shell');
 const pinInput = document.getElementById('pin-input');
 const pinSlots = Array.from(document.querySelectorAll('#pin-slots .pin-slot'));
@@ -33,10 +59,10 @@ const pinError = document.getElementById('pin-error');
 const pinSubmitBtn = document.getElementById('pin-submit');
 
 const headerDates = document.getElementById('header-dates');
-const travelerPills = document.getElementById('traveler-pills');
 const modeBanner = document.getElementById('mode-banner');
 const chatScroll = document.getElementById('chat-scroll');
 const welcomeView = document.getElementById('welcome-view');
+const welcomeHeading = document.getElementById('welcome-heading');
 const quickCardsGrid = document.getElementById('quick-cards-grid');
 const suggestedQuestionsEl = document.getElementById('suggested-questions');
 const messagesList = document.getElementById('messages-list');
@@ -115,10 +141,32 @@ pinToggleBtn.addEventListener('click', () => {
   pinInput.focus();
 });
 
+function getSelectedWho() {
+  const checked = whoRadios.find((r) => r.checked);
+  return checked ? checked.value : '';
+}
+
+function syncWhoRadios() {
+  for (const radio of whoRadios) {
+    radio.checked = radio.value === state.traveler;
+  }
+}
+
+for (const radio of whoRadios) {
+  radio.addEventListener('change', () => {
+    state.traveler = radio.value;
+    saveTraveler(radio.value);
+    setPinError('');
+    if (pinInput.value.length < 6) {
+      pinInput.focus();
+    }
+  });
+}
+
 pinInput.addEventListener('input', () => {
   setPinError('');
   renderPinSlots();
-  if (pinInput.value.length === 6) {
+  if (pinInput.value.length === 6 && getSelectedWho()) {
     pinForm.requestSubmit();
   }
 });
@@ -128,6 +176,13 @@ pinInput.addEventListener('blur', renderPinSlots);
 
 pinForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  const traveler = getSelectedWho();
+  if (!traveler) {
+    setPinError('Primero selecciona tu nombre arriba.');
+    whoRadios[0]?.focus();
+    return;
+  }
+
   const pin = pinInput.value.replace(/\D/g, '').slice(0, 6);
   if (!/^\d{6}$/.test(pin)) {
     setPinError('Ingresa los 6 dígitos numéricos del PIN.');
@@ -143,7 +198,7 @@ pinForm.addEventListener('submit', async (event) => {
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pin })
+      body: JSON.stringify({ pin, traveler })
     });
     const data = await res.json().catch(() => ({}));
 
@@ -157,7 +212,7 @@ pinForm.addEventListener('submit', async (event) => {
 
     pinInput.value = '';
     renderPinSlots();
-    enterApp(data.quickCards, data.geminiConfigured);
+    enterApp(data.quickCards, data.geminiConfigured, data.traveler || traveler);
   } catch {
     setPinError('Sin conexión con el servidor. Revisa tu internet e intenta de nuevo.');
   } finally {
@@ -171,18 +226,37 @@ function showLockScreen() {
   bootScreen.hidden = true;
   appShell.hidden = true;
   lockScreen.hidden = false;
+  syncWhoRadios();
   renderPinSlots();
-  requestAnimationFrame(() => pinInput.focus());
+  requestAnimationFrame(() => {
+    if (getSelectedWho()) {
+      pinInput.focus();
+    } else {
+      whoRadios[0]?.focus();
+    }
+  });
 }
 
-function enterApp(quickCards, geminiConfigured) {
+function enterApp(quickCards, geminiConfigured, travelerFromServer) {
   state.quickCards = quickCards;
   state.geminiConfigured = geminiConfigured;
 
-  headerDates.textContent = quickCards.dates || '29 dic 2026 – 21 ene 2027';
+  const resolvedTraveler =
+    (travelerFromServer && TRAVELER_LABELS[travelerFromServer] && travelerFromServer) ||
+    loadSavedTraveler() ||
+    'todos';
+  state.traveler = resolvedTraveler;
+  saveTraveler(resolvedTraveler);
+
+  const travelerName = TRAVELER_LABELS[resolvedTraveler];
+  const dates = quickCards.dates || '29 dic 2026 – 21 ene 2027';
+  headerDates.textContent = travelerName ? `${travelerName} · 29 dic–21 ene` : dates;
+  welcomeHeading.textContent = travelerName
+    ? `¡Hola, ${travelerName}! ¿Qué necesitas revisar?`
+    : '¿Qué necesitas revisar del viaje?';
+
   modeBanner.hidden = Boolean(geminiConfigured);
 
-  renderTravelerPills();
   renderQuickCards();
   renderSuggestedQuestions();
   renderGuideTabs();
@@ -190,32 +264,6 @@ function enterApp(quickCards, geminiConfigured) {
   bootScreen.hidden = true;
   lockScreen.hidden = true;
   appShell.hidden = false;
-}
-
-function renderTravelerPills() {
-  const travelers = state.quickCards?.travelers || [];
-  if (!travelers.some((t) => t.id === state.traveler)) {
-    state.traveler = 'todos';
-  }
-
-  travelerPills.replaceChildren();
-  for (const t of travelers) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'traveler-pill';
-    btn.textContent = t.label;
-    btn.setAttribute('aria-pressed', String(t.id === state.traveler));
-    btn.addEventListener('click', () => {
-      state.traveler = t.id;
-      try {
-        localStorage.setItem('viaje_india_traveler', t.id);
-      } catch {
-        // ignore storage errors
-      }
-      renderTravelerPills();
-    });
-    travelerPills.appendChild(btn);
-  }
 }
 
 function renderQuickCards() {
@@ -424,10 +472,10 @@ function appendUserMessage(text) {
   const row = document.createElement('div');
   row.className = 'msg-row is-user';
 
-  const activeTraveler = state.quickCards?.travelers?.find((t) => t.id === state.traveler);
+  const travelerLabel = TRAVELER_LABELS[state.traveler];
   const meta = document.createElement('span');
   meta.className = 'msg-meta';
-  meta.textContent = activeTraveler && activeTraveler.id !== 'todos' ? activeTraveler.label : 'Tú';
+  meta.textContent = travelerLabel || 'Tú';
 
   const bubble = document.createElement('div');
   bubble.className = 'msg-bubble';
@@ -640,7 +688,7 @@ async function init() {
     const res = await fetch('/api/session', { cache: 'no-store' });
     const data = await res.json();
     if (data?.authenticated && data?.quickCards) {
-      enterApp(data.quickCards, data.geminiConfigured);
+      enterApp(data.quickCards, data.geminiConfigured, data.traveler);
       return;
     }
   } catch {

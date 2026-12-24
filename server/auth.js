@@ -79,9 +79,9 @@ export function clearFailedAttempts(ip) {
   failedAttempts.delete(ip);
 }
 
-export function createSessionToken() {
+export function createSessionToken(traveler = 'todos') {
   const payload = Buffer.from(
-    JSON.stringify({ v: 1, exp: Date.now() + SESSION_TTL_MS })
+    JSON.stringify({ v: 1, traveler, exp: Date.now() + SESSION_TTL_MS })
   ).toString('base64url');
   const sig = crypto
     .createHmac('sha256', getSessionSecret())
@@ -90,12 +90,12 @@ export function createSessionToken() {
   return `${payload}.${sig}`;
 }
 
-export function verifySessionToken(token) {
-  if (!token || typeof token !== 'string') return false;
+export function readSessionToken(token) {
+  if (!token || typeof token !== 'string') return null;
   const parts = token.split('.');
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payload, sig] = parts;
-  if (!payload || !sig) return false;
+  if (!payload || !sig) return null;
 
   const expectedSig = crypto
     .createHmac('sha256', getSessionSecret())
@@ -104,15 +104,24 @@ export function verifySessionToken(token) {
 
   const sigBuf = Buffer.from(sig);
   const expectedBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expectedBuf.length) return false;
-  if (!crypto.timingSafeEqual(sigBuf, expectedBuf)) return false;
+  if (sigBuf.length !== expectedBuf.length) return null;
+  if (!crypto.timingSafeEqual(sigBuf, expectedBuf)) return null;
 
   try {
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    return parsed?.v === 1 && typeof parsed.exp === 'number' && parsed.exp > Date.now();
+    if (parsed?.v === 1 && typeof parsed.exp === 'number' && parsed.exp > Date.now()) {
+      return {
+        traveler: typeof parsed.traveler === 'string' ? parsed.traveler : 'todos'
+      };
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function verifySessionToken(token) {
+  return Boolean(readSessionToken(token));
 }
 
 export function parseCookies(req) {
@@ -134,9 +143,13 @@ export function parseCookies(req) {
   return cookies;
 }
 
-export function isAuthenticated(req) {
+export function getSession(req) {
   const cookies = parseCookies(req);
-  return verifySessionToken(cookies[COOKIE_NAME]);
+  return readSessionToken(cookies[COOKIE_NAME]);
+}
+
+export function isAuthenticated(req) {
+  return Boolean(getSession(req));
 }
 
 function isHttps(req) {

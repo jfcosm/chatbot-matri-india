@@ -58,7 +58,9 @@ export default async function handler(req, res) {
   }
 
   clearFailedAttempts(ip);
-  const token = createSessionToken();
+  const allowedTravelers = new Set(['francisco', 'mariapia', 'claudio', 'rocio', 'todos']);
+  const traveler = allowedTravelers.has(body?.traveler) ? body.traveler : 'todos';
+  const token = createSessionToken(traveler);
   const cookie = buildSessionCookie(req, token);
 
   return sendJson(
@@ -66,6 +68,7 @@ export default async function handler(req, res) {
     200,
     {
       ok: true,
+      traveler,
       quickCards: QUICK_CARDS,
       geminiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim())
     },

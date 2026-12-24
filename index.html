@@ -41,6 +41,28 @@
         <p class="lock-subtitle">Ingresa el PIN de 6 dígitos para consultar el itinerario y conversar con el asistente.</p>
 
         <form id="pin-form" class="pin-form" action="/api/auth" method="post" novalidate>
+          <fieldset class="who-fieldset">
+            <legend class="pin-label">¿Quién eres?</legend>
+            <div class="who-grid">
+              <div class="who-option">
+                <input id="who-francisco" type="radio" name="traveler" value="francisco" class="visually-hidden" required />
+                <label for="who-francisco" class="who-pill">Francisco</label>
+              </div>
+              <div class="who-option">
+                <input id="who-mariapia" type="radio" name="traveler" value="mariapia" class="visually-hidden" />
+                <label for="who-mariapia" class="who-pill">María Pía</label>
+              </div>
+              <div class="who-option">
+                <input id="who-claudio" type="radio" name="traveler" value="claudio" class="visually-hidden" />
+                <label for="who-claudio" class="who-pill">Claudio</label>
+              </div>
+              <div class="who-option">
+                <input id="who-rocio" type="radio" name="traveler" value="rocio" class="visually-hidden" />
+                <label for="who-rocio" class="who-pill">Rocío</label>
+              </div>
+            </div>
+          </fieldset>
+
           <div class="pin-field-header">
             <label for="pin-input" class="pin-label">PIN de acceso (6 dígitos)</label>
             <button
@@ -132,15 +154,9 @@
         </div>
       </header>
 
-      <!-- Barra de viajero activo + aviso si falta Gemini API Key -->
-      <div class="context-bar">
-        <div class="traveler-strip" role="group" aria-label="¿Quién consulta?">
-          <span class="traveler-label">Consulta:</span>
-          <div id="traveler-pills" class="traveler-pills"></div>
-        </div>
-        <div id="mode-banner" class="mode-banner" hidden>
-          Modo consulta local · agrega <code>GEMINI_API_KEY</code> en Vercel para activar Gemini 2.5 Flash
-        </div>
+      <!-- Aviso solo si falta Gemini API Key -->
+      <div id="mode-banner" class="mode-banner" hidden>
+        Modo consulta local · agrega <code>GEMINI_API_KEY</code> en Vercel para activar Gemini 2.5 Flash
       </div>
 
       <!-- Área principal con scroll -->
@@ -150,7 +166,7 @@
           <section id="welcome-view" class="welcome-view" aria-label="Accesos rápidos del viaje">
             <div class="welcome-hero">
               <p class="welcome-badge">Barcelona · Estambul · Ahmedabad · Roma</p>
-              <h2 class="welcome-heading">¿Qué necesitas revisar del viaje?</h2>
+              <h2 id="welcome-heading" class="welcome-heading">¿Qué necesitas revisar del viaje?</h2>
               <p class="welcome-lead">
                 Pregúntame sobre vuelos, medidas de equipaje, alojamientos, agenda del matrimonio, visas o vacunas.
               </p>

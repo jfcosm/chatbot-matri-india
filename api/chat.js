@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { isAuthenticated, readJsonBody, sendJson } from '../server/auth.js';
+import { getSession, readJsonBody, sendJson } from '../server/auth.js';
 import { buildLocalFallbackAnswer, buildSystemInstruction } from '../server/knowledge.js';
 
 const MAX_MESSAGE_LEN = 1500;
@@ -28,7 +28,8 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Método no permitido.' }, { Allow: 'POST' });
   }
 
-  if (!isAuthenticated(req)) {
+  const session = getSession(req);
+  if (!session) {
     return sendJson(res, 401, {
       error: 'Tu sesión expiró o no está autorizada. Ingresa nuevamente el PIN de 6 dígitos.'
     });
@@ -52,7 +53,10 @@ export default async function handler(req, res) {
     });
   }
 
-  const traveler = typeof body?.traveler === 'string' ? body.traveler : 'todos';
+  const traveler =
+    typeof body?.traveler === 'string' && body.traveler.trim()
+      ? body.traveler.trim()
+      : session.traveler || 'todos';
   const history = sanitizeHistory(body?.history);
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   const model = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();

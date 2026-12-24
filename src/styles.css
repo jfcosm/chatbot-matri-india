@@ -172,8 +172,64 @@ button {
 .pin-form {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.85rem;
   text-align: start;
+}
+
+.who-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.who-fieldset legend {
+  padding: 0;
+  margin-bottom: 0.1rem;
+}
+
+.who-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.who-option {
+  position: relative;
+}
+
+.who-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 100ms ease;
+}
+
+.who-pill:hover {
+  background: var(--surface-hover);
+}
+
+.who-option input:checked + .who-pill {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on);
+}
+
+.who-option input:focus-visible + .who-pill {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .pin-field-header {
@@ -328,8 +384,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: max(0.5rem, env(safe-area-inset-top)) 0.85rem 0.5rem;
+  gap: 0.35rem;
+  padding: max(0.45rem, env(safe-area-inset-top)) 0.65rem 0.45rem;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   z-index: 10;
@@ -338,15 +394,15 @@ button {
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.45rem;
   min-width: 0;
 }
 
 .brand-mark {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   background: var(--accent-soft);
   color: var(--accent);
   display: grid;
@@ -360,7 +416,7 @@ button {
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 700;
   line-height: 1.15;
   white-space: nowrap;
@@ -370,7 +426,7 @@ button {
 
 .brand-subtitle {
   margin: 0;
-  font-size: 0.73rem;
+  font-size: 0.71rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -397,14 +453,14 @@ button {
 .header-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 44px;
-  padding: 0 0.72rem;
+  gap: 0.3rem;
+  min-height: 40px;
+  padding: 0 0.62rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--accent-border);
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   white-space: nowrap;
   transition: background-color 140ms ease;
@@ -417,8 +473,8 @@ button {
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
   border: 1px solid transparent;
   background: transparent;
@@ -431,69 +487,11 @@ button {
   color: var(--text);
 }
 
-/* Context bar (traveler pills) */
-.context-bar {
-  flex: 0 0 auto;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.traveler-strip {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.85rem;
-  max-width: 52rem;
-  margin-inline: auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.traveler-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.traveler-label {
-  flex: 0 0 auto;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-soft);
-}
-
-.traveler-pills {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.traveler-pill {
-  flex: 0 0 auto;
-  min-height: 34px;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: all 140ms ease;
-}
-
-.traveler-pill:hover {
-  background: var(--surface-subtle);
-  color: var(--text);
-}
-
-.traveler-pill[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-on);
-}
-
 .mode-banner {
+  flex: 0 0 auto;
   padding: 0.4rem 0.85rem;
   background: var(--alert-bg);
-  border-top: 1px solid var(--alert-border);
+  border-bottom: 1px solid var(--alert-border);
   color: var(--alert-text);
   font-size: 0.78rem;
   text-align: center;
@@ -967,14 +965,16 @@ button {
 }
 
 @media (pointer: coarse) {
-  .send-btn,
-  .icon-btn,
-  .header-pill-btn {
+  .send-btn {
     min-height: 48px;
-  }
-  .send-btn,
-  .icon-btn {
     width: 48px;
+  }
+  .icon-btn {
+    min-height: 44px;
+    width: 44px;
+  }
+  .header-pill-btn {
+    min-height: 44px;
   }
 }
 
