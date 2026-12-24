@@ -125,18 +125,21 @@ async function fetchCityWeather(city) {
     const probs = data?.daily?.precipitation_probability_max || [];
     const codes = data?.daily?.weather_code || [];
 
-    const allDays = times.map((date, i) => {
-      const w = describeWmo(codes[i]);
-      return {
-        date,
-        max: Math.round(maxs[i]),
-        min: Math.round(mins[i]),
-        rainProb: typeof probs[i] === 'number' ? Math.round(probs[i]) : null,
-        icon: w.icon,
-        condition: w.label,
-        isStayDay: city.stayDates.includes(date)
-      };
-    });
+    const allDays = times
+      .map((date, i) => {
+        if (typeof maxs[i] !== 'number' || typeof mins[i] !== 'number') return null;
+        const w = describeWmo(codes[i]);
+        return {
+          date,
+          max: Math.round(maxs[i]),
+          min: Math.round(mins[i]),
+          rainProb: typeof probs[i] === 'number' ? Math.round(probs[i]) : null,
+          icon: w.icon,
+          condition: w.label,
+          isStayDay: city.stayDates.includes(date)
+        };
+      })
+      .filter(Boolean);
 
     // Priorizar los días que coinciden con la estadía del viaje (hasta 6 días) o los próximos 5 días
     const stayDays = allDays.filter((d) => d.isStayDay).slice(0, 6);
