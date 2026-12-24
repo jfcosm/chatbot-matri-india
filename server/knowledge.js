@@ -358,10 +358,22 @@ export const QUICK_CARDS = {
 };
 
 /**
- * Fallback local determinista solo si GEMINI_API_KEY no está configurada todavía.
- * Busca las secciones más relevantes del documento maestro.
+ * Fallback local determinista si GEMINI_API_KEY no está configurada o alcanza cuota 429.
+ * Busca las secciones más relevantes del documento maestro con soporte de sinónimos del viaje.
  */
-export function buildLocalFallbackAnswer(question) {
+const SYNONYM_GROUPS = [
+  ['estambul', 'istanbul', 'saw', 'ist', 'sabiha', 'pegasus', 'turquia'],
+  ['equipaje', 'maleta', 'maletas', 'mochila', 'bodega', 'cabina', 'carry', 'medidas', 'kilos', 'peso', 'priority'],
+  ['vuelo', 'vuelos', 'avion', 'pnr', 'reserva', 'asiento', 'asientos', 'escala', 'terminal', 'avianca', 'ryanair', 'arabia', 'sharjah', 'boarding'],
+  ['hotel', 'hoteles', 'alojamiento', 'alojamientos', 'airbnb', 'roma', 'ahmedabad', 'direccion', 'checkin', 'checkout'],
+  ['boda', 'matrimonio', 'casamiento', 'mehndi', 'haldi', 'sangeet', 'dosa', 'shanti', 'vestimenta', 'ropa', 'traje', 'sastre', 'manny', 'blue'],
+  ['visa', 'visas', 'evisa', 'eta', 'pasaporte', 'inmigracion', 'migracion', 'biometrico'],
+  ['vacuna', 'vacunas', 'fiebre', 'amarilla', 'salud', 'seguro', 'bogota', 'sarampion', 'cesfam', 'embajada'],
+  ['entel', 'roaming', 'esim', 'chip', 'internet', 'celular', 'iphone', 'airalo', 'holafly', 'whatsapp', 'telefono', 'contacto', 'contactos'],
+  ['trabajo', 'remoto', 'thomson', 'reuters', 'libre', 'libres', 'horas', 'enzo']
+];
+
+export function buildLocalFallbackAnswer(question, customBanner = null) {
   const doc = getMasterDocument();
   const normalized = question
     .toLowerCase()
@@ -372,9 +384,24 @@ export function buildLocalFallbackAnswer(question) {
   // Omitir sección 10 (prompt interno)
   const searchable = sections.filter((s) => !s.startsWith('## 10.'));
 
-  const keywords = normalized
+  const stopWords = new Set([
+    'que', 'como', 'cual', 'cuales', 'para', 'con', 'los', 'las', 'del', 'una', 'unos',
+    'por', 'esta', 'este', 'son', 'hay', 'nos', 'donde', 'cuando', 'quien', 'tengo',
+    'tenemos', 'necesito', 'necesitamos', 'puedo', 'podemos', 'nuestro', 'nuestra'
+  ]);
+
+  const baseKeywords = normalized
     .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 3 && !['que', 'como', 'cual', 'para', 'con', 'los', 'las', 'del', 'una', 'por', 'esta', 'este', 'son', 'hay', 'nos'].includes(w));
+    .filter((w) => w.length >= 3 && !stopWords.has(w));
+
+  const expanded = new Set(baseKeywords);
+  for (const kw of baseKeywords) {
+    for (const group of SYNONYM_GROUPS) {
+      if (group.some((term) => term === kw || kw.includes(term) || term.includes(kw))) {
+        for (const term of group) expanded.add(term);
+      }
+    }
+  }
 
   const scored = searchable.map((section) => {
     const normSec = section
@@ -382,9 +409,13 @@ export function buildLocalFallbackAnswer(question) {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
     let score = 0;
-    for (const kw of keywords) {
+    for (const kw of baseKeywords) {
       const matches = normSec.split(kw).length - 1;
-      score += Math.min(matches, 4);
+      score += Math.min(matches, 4) * 3;
+    }
+    for (const kw of expanded) {
+      if (baseKeywords.includes(kw)) continue;
+      if (normSec.includes(kw)) score += 1;
     }
     return { section, score };
   });
@@ -393,12 +424,13 @@ export function buildLocalFallbackAnswer(question) {
   const top = scored.filter((s) => s.score > 0).slice(0, 2);
 
   const banner =
-    '> **Modo consulta local** (falta configurar `GEMINI_API_KEY` en el servidor para activar Gemini 2.5 Flash).\n\n';
+    customBanner ||
+    '> **Modo consulta local** (falta configurar `GEMINI_API_KEY` en el servidor para activar Gemini).\n\n';
 
   if (top.length === 0) {
     return (
       banner +
-      'No encontré una coincidencia directa en modo local. Prueba usando palabras clave como **vuelos**, **equipaje**, **Estambul**, **Ryanair**, **Roma**, **matrimonio**, **visa**, **fiebre amarilla**, **roaming** o **traje**, o abre la **Guía rápida** arriba.'
+      'No encontré una coincidencia directa en modo local. Prueba usando palabras clave como **vuelos**, **equipaje**, **Estambul**, **Ryanair**, **Roma**, **matrimonio**, **visa**, **fiebre amarilla**, **Entel/roaming** o **traje**, o abre la **Guía rápida** arriba.'
     );
   }
 

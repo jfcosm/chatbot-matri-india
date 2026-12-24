@@ -167,7 +167,12 @@ async function tryGenerate({ ai, model, contents, systemInstruction }) {
   } catch (err) {
     const { status, apiStatus } = extractErrorInfo(err);
     const retryable =
-      status === 404 || status === 503 || apiStatus === 'NOT_FOUND' || apiStatus === 'UNAVAILABLE';
+      status === 404 ||
+      status === 429 ||
+      status === 503 ||
+      apiStatus === 'NOT_FOUND' ||
+      apiStatus === 'RESOURCE_EXHAUSTED' ||
+      apiStatus === 'UNAVAILABLE';
     console.error(`[api/chat] Error with model ${model}:`, status, apiStatus, err?.message || err);
     return { ok: false, err, retryable };
   }
@@ -175,7 +180,14 @@ async function tryGenerate({ ai, model, contents, systemInstruction }) {
 
 async function generateWithFallback({ ai, primaryModel, contents, systemInstruction }) {
   const initialCandidates = Array.from(
-    new Set([cachedWorkingModel, primaryModel, 'gemini-flash-latest'].filter(Boolean))
+    new Set(
+      [
+        cachedWorkingModel,
+        primaryModel,
+        'gemini-flash-lite-latest',
+        'gemini-flash-latest'
+      ].filter(Boolean)
+    )
   );
 
   const tried = new Set();
@@ -253,7 +265,19 @@ export default async function handler(req, res) {
     const result = await generateWithFallback({ ai, primaryModel, contents, systemInstruction });
     return sendJson(res, 200, { text: result.text, mode: 'gemini', model: result.model });
   } catch (err) {
-    console.error('[api/chat] Final Gemini error:', err?.status, err?.code, err?.message || err);
+    const info = extractErrorInfo(err);
+    console.error('[api/chat] Final Gemini error:', info.status, info.apiStatus, info.code, info.detail);
+
+    // Si todos los modelos de Gemini devolvieron 429 (cuota/límite), responder igual desde el Documento Maestro
+    if (info.status === 429 || info.apiStatus === 'RESOURCE_EXHAUSTED') {
+      const zeroQuota = /limit:\s*0/i.test(info.detail);
+      const banner = zeroQuota
+        ? '> **Respuesta desde el Documento Maestro** *(Tu proyecto de Google AI Studio devolvió cuota `limit: 0` para Gemini — revisa tus límites en [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit)).*\n\n'
+        : '> **Respuesta desde el Documento Maestro** *(Gemini alcanzó su límite temporal de consultas HTTP 429; te muestro igual la información oficial del viaje).*\n\n';
+      const fallback = buildLocalFallbackAnswer(message, banner);
+      return sendJson(res, 200, { text: fallback, mode: 'local-fallback' });
+    }
+
     return sendJson(res, 200, { error: formatFriendlyError(err) });
   }
 }
