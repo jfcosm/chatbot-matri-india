@@ -1,12 +1,32 @@
 import fs from 'node:fs';
+import path from 'node:path';
 
 let cachedDoc = null;
 
 export function getMasterDocument() {
   if (cachedDoc) return cachedDoc;
-  const docUrl = new URL('../data/viaje_india_2026_master.md', import.meta.url);
-  cachedDoc = fs.readFileSync(docUrl, 'utf8');
-  return cachedDoc;
+
+  const candidates = [
+    path.join(process.cwd(), 'data', 'viaje_india_2026_master.md'),
+    new URL('../data/viaje_india_2026_master.md', import.meta.url),
+    new URL('./data/viaje_india_2026_master.md', import.meta.url),
+    path.resolve('data/viaje_india_2026_master.md')
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        cachedDoc = fs.readFileSync(candidate, 'utf8');
+        return cachedDoc;
+      }
+    } catch {
+      // try next path
+    }
+  }
+
+  const err = new Error('No se encontró data/viaje_india_2026_master.md en el servidor.');
+  err.code = 'DOC_NOT_FOUND';
+  throw err;
 }
 
 const TRAVELER_PROFILES = {
