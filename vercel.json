@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/*.js": {
-      "includeFiles": "data/**",
+      "includeFiles": "{data,private-docs}/**",
       "maxDuration": 60
     }
   },

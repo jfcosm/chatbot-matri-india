@@ -1,4 +1,11 @@
 import { renderSafeMarkdown } from './sanitize.js';
+import { computeNextMilestone, extractChatActions } from './smart-actions.js';
+import {
+  renderChecklistTab,
+  renderDocumentsTab,
+  renderPendingTab,
+  renderUtilitiesTab
+} from './guide-extras.js';
 
 const SECTION_ICONS = {
   vuelos: '✈️',
@@ -6,8 +13,39 @@ const SECTION_ICONS = {
   alojamientos: '🏨',
   matrimonio: '💍',
   visas: '🛂',
-  contactos: '📞'
+  contactos: '📞',
+  checklist: '✅',
+  utilidades: '🕒',
+  documentos: '📄',
+  pendientes: '📝'
 };
+
+const EXTRA_GUIDE_TABS = [
+  {
+    id: 'checklist',
+    shortTitle: 'Checklist',
+    subtitle: 'Lista marcable antes de volar y al llegar a India',
+    prompt: 'Hazme un checklist resumido con lo más crítico que no podemos olvidar antes de viajar.'
+  },
+  {
+    id: 'utilidades',
+    shortTitle: 'Hora y $',
+    subtitle: 'Reloj mundial y conversor rápido offline (INR / EUR / TRY ↔ CLP)',
+    prompt: '¿Qué diferencia horaria hay entre Chile, España, Estambul e India?'
+  },
+  {
+    id: 'documentos',
+    shortTitle: 'Docs',
+    subtitle: 'Archivos privados del viaje protegidos con PIN',
+    prompt: '¿Qué documentos físicos y digitales debemos llevar a inmigración en India y al Airbnb de Roma?'
+  },
+  {
+    id: 'pendientes',
+    shortTitle: 'Pendientes',
+    subtitle: 'Datos [Completar] por agregar antes del 29 de diciembre',
+    prompt: '¿Qué datos siguen pendientes por completar antes de salir el 29 de diciembre?'
+  }
+];
 
 const TRAVELER_LABELS = {
   francisco: 'Francisco',
@@ -15,6 +53,8 @@ const TRAVELER_LABELS = {
   claudio: 'Claudio',
   rocio: 'Rocío'
 };
+
+const OFFLINE_GUIDE_KEY = 'viaje_india_offline_guide_v1';
 
 function loadSavedTraveler() {
   try {
@@ -34,14 +74,73 @@ function saveTraveler(id) {
   }
 }
 
+function saveOfflineGuide(quickCards, traveler) {
+  try {
+    localStorage.setItem(
+      OFFLINE_GUIDE_KEY,
+      JSON.stringify({ quickCards, traveler, savedAt: Date.now() })
+    );
+  } catch {
+    // ignore
+  }
+}
+
+function loadOfflineGuide() {
+  try {
+    return JSON.parse(localStorage.getItem(OFFLINE_GUIDE_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function clearOfflineGuide() {
+  try {
+    localStorage.removeItem(OFFLINE_GUIDE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function chatStorageKey(traveler) {
+  return `viaje_india_chat_v1_${traveler || 'todos'}`;
+}
+
+function loadSavedMessages(traveler) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(chatStorageKey(traveler)) || '[]');
+    return Array.isArray(parsed) ? parsed.slice(-24) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveMessages(traveler, messages) {
+  try {
+    localStorage.setItem(chatStorageKey(traveler), JSON.stringify(messages.slice(-24)));
+  } catch {
+    // ignore
+  }
+}
+
+function clearSavedMessages(traveler) {
+  try {
+    localStorage.removeItem(chatStorageKey(traveler));
+  } catch {
+    // ignore
+  }
+}
+
 const state = {
   quickCards: null,
   geminiConfigured: true,
+  isOffline: !navigator.onLine,
   traveler: loadSavedTraveler(),
+  messages: [],
   history: [],
   isStreaming: false,
   pinVisible: false,
-  activeGuideSectionId: 'vuelos'
+  activeGuideSectionId: 'vuelos',
+  displayCopyValue: ''
 };
 
 // DOM references
@@ -58,10 +157,15 @@ const pinToggleBtn = document.getElementById('pin-toggle-visibility');
 const pinError = document.getElementById('pin-error');
 const pinSubmitBtn = document.getElementById('pin-submit');
 
+const brandHomeBtn = document.getElementById('brand-home-btn');
 const activeUserName = document.getElementById('active-user-name');
+const offlineBanner = document.getElementById('offline-banner');
 const modeBanner = document.getElementById('mode-banner');
 const chatScroll = document.getElementById('chat-scroll');
 const welcomeView = document.getElementById('welcome-view');
+const resumeChatBar = document.getElementById('resume-chat-bar');
+const resumeChatBtn = document.getElementById('resume-chat-btn');
+const nextMilestoneSlot = document.getElementById('next-milestone-slot');
 const welcomeHeading = document.getElementById('welcome-heading');
 const quickCardsGrid = document.getElementById('quick-cards-grid');
 const suggestedQuestionsEl = document.getElementById('suggested-questions');
@@ -80,6 +184,12 @@ const guideSubtitle = document.getElementById('guide-subtitle');
 const guideTabs = document.getElementById('guide-tabs');
 const guideBody = document.getElementById('guide-body');
 const guideAskBtn = document.getElementById('guide-ask-btn');
+
+const displayDialog = document.getElementById('display-dialog');
+const displayDialogLabel = document.getElementById('display-dialog-label');
+const displayDialogValue = document.getElementById('display-dialog-value');
+const displayDialogSub = document.getElementById('display-dialog-sub');
+const displayCopyBtn = document.getElementById('display-copy-btn');
 
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
@@ -101,6 +211,40 @@ async function copyText(text, label = 'Copiado') {
     showToast('No se pudo copiar automáticamente');
   }
 }
+
+function openDisplayModal({ label, value, sub = '' }) {
+  state.displayCopyValue = value || '';
+  displayDialogLabel.textContent = label || 'Mostrar en pantalla';
+  displayDialogValue.textContent = value || '';
+  displayDialogSub.textContent = sub || '';
+  displayDialogSub.hidden = !sub;
+  displayDialog.showModal();
+}
+
+displayCopyBtn.addEventListener('click', () => {
+  if (state.displayCopyValue) {
+    copyText(state.displayCopyValue, 'Texto copiado');
+  }
+});
+
+displayDialog.addEventListener('close', () => {
+  displayDialog.returnValue = '';
+});
+
+function syncOfflineUI() {
+  state.isOffline = !navigator.onLine;
+  offlineBanner.hidden = !state.isOffline;
+}
+
+window.addEventListener('online', () => {
+  syncOfflineUI();
+  showToast('Conexión restaurada');
+});
+
+window.addEventListener('offline', () => {
+  syncOfflineUI();
+  showToast('Sin conexión · Guía rápida disponible offline');
+});
 
 /* ==================== PIN INPUT LOGIC ==================== */
 function renderPinSlots() {
@@ -237,7 +381,31 @@ function showLockScreen() {
   });
 }
 
-function enterApp(quickCards, geminiConfigured, travelerFromServer) {
+function showWelcomeView() {
+  welcomeView.hidden = false;
+  messagesList.hidden = true;
+  resumeChatBar.hidden = state.messages.length === 0;
+  chatScroll.scrollTop = 0;
+}
+
+function showChatView() {
+  welcomeView.hidden = true;
+  messagesList.hidden = false;
+  resumeChatBar.hidden = true;
+  scrollToBottom(false);
+}
+
+brandHomeBtn.addEventListener('click', () => {
+  if (welcomeView.hidden) {
+    showWelcomeView();
+  } else if (state.messages.length > 0) {
+    showChatView();
+  }
+});
+
+resumeChatBtn.addEventListener('click', () => showChatView());
+
+async function enterApp(quickCards, geminiConfigured, travelerFromServer) {
   state.quickCards = quickCards;
   state.geminiConfigured = geminiConfigured;
 
@@ -247,6 +415,7 @@ function enterApp(quickCards, geminiConfigured, travelerFromServer) {
     'todos';
   state.traveler = resolvedTraveler;
   saveTraveler(resolvedTraveler);
+  saveOfflineGuide(quickCards, resolvedTraveler);
 
   const travelerName = TRAVELER_LABELS[resolvedTraveler] || 'Grupo';
   activeUserName.textContent = travelerName;
@@ -254,22 +423,148 @@ function enterApp(quickCards, geminiConfigured, travelerFromServer) {
     ? `¡Hola, ${travelerName}! ¿Qué necesitas revisar?`
     : '¿Qué necesitas revisar del viaje?';
 
-  modeBanner.hidden = Boolean(geminiConfigured);
+  modeBanner.hidden = Boolean(geminiConfigured) || state.isOffline;
+  syncOfflineUI();
 
+  renderNextMilestoneCard();
   renderQuickCards();
   renderSuggestedQuestions();
   renderGuideTabs();
+
+  // Restaurar conversación guardada en este dispositivo
+  const restored = loadSavedMessages(resolvedTraveler);
+  state.messages = [];
+  state.history = [];
+  messagesList.replaceChildren();
+
+  if (restored.length > 0) {
+    state.messages = restored;
+    for (let i = 0; i < restored.length; i += 1) {
+      const m = restored[i];
+      if (m.role === 'user') {
+        appendUserMessage(m.text, { switchView: false });
+        state.history.push({ role: 'user', text: m.text });
+      } else if (m.role === 'model') {
+        const isLast = i === restored.length - 1;
+        await appendRestoredAssistantMessage(m.text, isLast ? m.suggestions : []);
+        state.history.push({ role: 'model', text: m.text });
+      }
+    }
+    if (state.history.length > 16) state.history = state.history.slice(-16);
+    resumeChatBar.hidden = false;
+  } else {
+    resumeChatBar.hidden = true;
+  }
+
+  showWelcomeView();
 
   bootScreen.hidden = true;
   lockScreen.hidden = true;
   appShell.hidden = false;
 }
 
+/* ==================== SMART "HOY / PRÓXIMO PASO" CARD ==================== */
+function renderNextMilestoneCard() {
+  nextMilestoneSlot.replaceChildren();
+  const info = computeNextMilestone(state.quickCards?.timeline || []);
+  if (!info?.item) return;
+
+  const { kicker, tone, item } = info;
+  const card = document.createElement('article');
+  card.className = `milestone-card is-${tone}`;
+
+  const topRow = document.createElement('div');
+  topRow.className = 'milestone-top';
+
+  const kickerEl = document.createElement('span');
+  kickerEl.className = 'milestone-kicker';
+  kickerEl.textContent = kicker;
+
+  const badgeEl = document.createElement('span');
+  badgeEl.className = 'milestone-badge';
+  badgeEl.textContent = item.badge || '';
+
+  topRow.append(kickerEl, badgeEl);
+
+  const titleEl = document.createElement('h3');
+  titleEl.className = 'milestone-title';
+  titleEl.textContent = item.title;
+
+  const subEl = document.createElement('p');
+  subEl.className = 'milestone-sub';
+  subEl.textContent = item.subtitle;
+
+  card.append(topRow, titleEl, subEl);
+
+  if (item.alert) {
+    const alertEl = document.createElement('p');
+    alertEl.className = 'milestone-alert';
+    alertEl.textContent = `⚠️ ${item.alert}`;
+    card.appendChild(alertEl);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'milestone-actions';
+
+  if (item.copyValue) {
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'mini-action-btn';
+    copyBtn.textContent = `Copiar ${item.copyValue.length <= 16 ? item.copyValue : 'dirección'}`;
+    copyBtn.addEventListener('click', () => copyText(item.copyValue, 'Dato copiado'));
+    actions.appendChild(copyBtn);
+  }
+
+  if (item.displayValue) {
+    const showBtn = document.createElement('button');
+    showBtn.type = 'button';
+    showBtn.className = 'mini-action-btn';
+    showBtn.textContent = 'Mostrar en grande';
+    showBtn.addEventListener('click', () =>
+      openDisplayModal({
+        label: item.displayLabel || item.title,
+        value: item.displayValue,
+        sub: item.displaySub || item.subtitle
+      })
+    );
+    actions.appendChild(showBtn);
+  }
+
+  const guideBtn = document.createElement('button');
+  guideBtn.type = 'button';
+  guideBtn.className = 'mini-action-btn';
+  guideBtn.textContent = 'Ver detalle';
+  guideBtn.addEventListener('click', () => openGuideModal(item.category || 'vuelos'));
+  actions.appendChild(guideBtn);
+
+  card.appendChild(actions);
+  nextMilestoneSlot.appendChild(card);
+}
+
+/* ==================== QUICK CARDS & SUGGESTIONS ==================== */
 function renderQuickCards() {
   const sections = state.quickCards?.sections || [];
   quickCardsGrid.replaceChildren();
 
-  for (const sec of sections) {
+  const cards = [
+    ...sections.map((s) => ({
+      id: s.id,
+      title: s.title,
+      subtitle: s.subtitle
+    })),
+    {
+      id: 'checklist',
+      title: 'Checklist viaje',
+      subtitle: 'Imprescindibles antes de despegar'
+    },
+    {
+      id: 'utilidades',
+      title: 'Hora y Conversor',
+      subtitle: 'Relojes + INR / EUR / TRY ↔ CLP'
+    }
+  ];
+
+  for (const c of cards) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'quick-card';
@@ -277,18 +572,18 @@ function renderQuickCards() {
     const icon = document.createElement('span');
     icon.className = 'quick-card-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = SECTION_ICONS[sec.id] || '📌';
+    icon.textContent = SECTION_ICONS[c.id] || '📌';
 
     const title = document.createElement('span');
     title.className = 'quick-card-title';
-    title.textContent = sec.title;
+    title.textContent = c.title;
 
     const sub = document.createElement('span');
     sub.className = 'quick-card-sub';
-    sub.textContent = sec.subtitle;
+    sub.textContent = c.subtitle;
 
     card.append(icon, title, sub);
-    card.addEventListener('click', () => openGuideModal(sec.id));
+    card.addEventListener('click', () => openGuideModal(c.id));
     quickCardsGrid.appendChild(card);
   }
 }
@@ -308,43 +603,75 @@ function renderSuggestedQuestions() {
 }
 
 /* ==================== NATIVE <dialog> QUICK GUIDE ==================== */
-function setupDialogClosedByFallback() {
+function setupDialogClosedByFallback(dialogEl) {
   if ('closedBy' in HTMLDialogElement.prototype) return;
   const isOutside = (e, dialog) => {
     const r = dialog.getBoundingClientRect();
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   };
   let pressedOutside = false;
-  guideDialog.addEventListener('pointerdown', (e) => {
-    pressedOutside = isOutside(e, guideDialog);
+  dialogEl.addEventListener('pointerdown', (e) => {
+    pressedOutside = isOutside(e, dialogEl);
   });
-  guideDialog.addEventListener('pointerup', (e) => {
-    if (pressedOutside && isOutside(e, guideDialog)) {
-      guideDialog.close();
+  dialogEl.addEventListener('pointerup', (e) => {
+    if (pressedOutside && isOutside(e, dialogEl)) {
+      dialogEl.close();
     }
   });
 }
 
+function getAllGuideTabs() {
+  const core = (state.quickCards?.sections || []).map((s) => ({
+    id: s.id,
+    shortTitle: s.shortTitle,
+    subtitle: s.subtitle,
+    prompt: s.prompt
+  }));
+  const pendingCount = state.quickCards?.pendientes?.length || 0;
+  const extras = EXTRA_GUIDE_TABS.map((t) =>
+    t.id === 'pendientes' && pendingCount > 0
+      ? { ...t, shortTitle: `Pendientes (${pendingCount})` }
+      : t
+  );
+  return [...core, ...extras];
+}
+
 function renderGuideTabs() {
-  const sections = state.quickCards?.sections || [];
+  const tabs = getAllGuideTabs();
   guideTabs.replaceChildren();
 
-  for (const sec of sections) {
+  for (const t of tabs) {
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'guide-tab';
-    tab.setAttribute('aria-selected', String(sec.id === state.activeGuideSectionId));
-    tab.textContent = `${SECTION_ICONS[sec.id] || ''} ${sec.shortTitle}`.trim();
+    tab.setAttribute('aria-selected', String(t.id === state.activeGuideSectionId));
+    tab.textContent = `${SECTION_ICONS[t.id] || ''} ${t.shortTitle}`.trim();
     tab.addEventListener('click', () => {
-      state.activeGuideSectionId = sec.id;
+      state.activeGuideSectionId = t.id;
       renderGuideTabs();
-      renderGuideSection(sec.id);
+      renderGuideSection(t.id);
     });
     guideTabs.appendChild(tab);
   }
 }
 
 function renderGuideSection(sectionId) {
+  const extra = EXTRA_GUIDE_TABS.find((t) => t.id === sectionId);
+  if (extra) {
+    guideSubtitle.textContent = extra.subtitle;
+    if (sectionId === 'checklist') {
+      renderChecklistTab(guideBody, state.quickCards?.checklist || [], showToast);
+    } else if (sectionId === 'utilidades') {
+      renderUtilitiesTab(guideBody);
+    } else if (sectionId === 'documentos') {
+      renderDocumentsTab(guideBody, state.quickCards?.documents || [], state.isOffline);
+    } else if (sectionId === 'pendientes') {
+      renderPendingTab(guideBody, state.quickCards?.pendientes || []);
+    }
+    guideBody.scrollTop = 0;
+    return;
+  }
+
   const sec = state.quickCards?.sections?.find((s) => s.id === sectionId);
   if (!sec) return;
 
@@ -395,7 +722,7 @@ function renderGuideSection(sectionId) {
       article.appendChild(meta);
     }
 
-    if (item.copyValue || item.tel || item.linkUrl) {
+    if (item.copyValue || item.displayValue || item.tel || item.linkUrl) {
       const actions = document.createElement('div');
       actions.className = 'guide-item-actions';
 
@@ -406,6 +733,22 @@ function renderGuideSection(sectionId) {
         copyBtn.textContent = `Copiar ${item.copyValue.length <= 16 ? item.copyValue : 'dato'}`;
         copyBtn.addEventListener('click', () => copyText(item.copyValue, 'Dato copiado'));
         actions.appendChild(copyBtn);
+      }
+
+      if (item.displayValue) {
+        const bigBtn = document.createElement('button');
+        bigBtn.type = 'button';
+        bigBtn.className = 'mini-action-btn';
+        bigBtn.textContent = 'Mostrar en grande';
+        bigBtn.addEventListener('click', () => {
+          guideDialog.close();
+          openDisplayModal({
+            label: item.displayLabel || item.title,
+            value: item.displayValue,
+            sub: item.displaySub || item.meta || ''
+          });
+        });
+        actions.appendChild(bigBtn);
       }
 
       if (item.tel) {
@@ -440,15 +783,20 @@ function openGuideModal(sectionId = state.activeGuideSectionId) {
   renderGuideTabs();
   renderGuideSection(sectionId);
   guideDialog.showModal();
+
+  // Desplazar suavemente la pestaña activa a la vista
+  const activeTab = guideTabs.querySelector('[aria-selected="true"]');
+  activeTab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 }
 
 openGuideBtn.addEventListener('click', () => openGuideModal());
 
 guideAskBtn.addEventListener('click', () => {
-  const sec = state.quickCards?.sections?.find((s) => s.id === state.activeGuideSectionId);
+  const all = getAllGuideTabs();
+  const tab = all.find((t) => t.id === state.activeGuideSectionId);
   guideDialog.close();
-  if (sec?.prompt) {
-    sendQuestion(sec.prompt);
+  if (tab?.prompt) {
+    sendQuestion(tab.prompt);
   }
 });
 
@@ -464,9 +812,77 @@ function scrollToBottom(smooth = true) {
   });
 }
 
-function appendUserMessage(text) {
-  welcomeView.hidden = true;
-  messagesList.hidden = false;
+function clearAllFollowUpBars() {
+  for (const el of messagesList.querySelectorAll('.followup-bar')) {
+    el.remove();
+  }
+}
+
+function renderSmartActionPills(container, text) {
+  const actions = extractChatActions(text, state.quickCards?.smartPatterns);
+  if (actions.length === 0) return;
+
+  const bar = document.createElement('div');
+  bar.className = 'smart-actions-bar';
+
+  for (const act of actions) {
+    if (act.type === 'tel') {
+      const a = document.createElement('a');
+      a.className = 'mini-action-btn';
+      a.href = act.href;
+      a.textContent = `📞 ${act.label}`;
+      bar.appendChild(a);
+    } else if (act.type === 'display') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-action-btn';
+      btn.textContent = `🔍 ${act.label}`;
+      btn.addEventListener('click', () =>
+        openDisplayModal({
+          label: act.displayLabel,
+          value: act.value,
+          sub: act.displaySub
+        })
+      );
+      bar.appendChild(btn);
+    } else if (act.type === 'copy') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-action-btn';
+      btn.textContent = `📋 ${act.label}`;
+      btn.addEventListener('click', () => copyText(act.value, `${act.value} copiado`));
+      bar.appendChild(btn);
+    }
+  }
+
+  container.appendChild(bar);
+}
+
+function renderFollowUpChips(row, suggestions = []) {
+  if (!Array.isArray(suggestions) || suggestions.length === 0) return;
+  clearAllFollowUpBars();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'followup-bar';
+  wrap.setAttribute('aria-label', 'Preguntas relacionadas');
+
+  for (const s of suggestions) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'followup-chip';
+    chip.textContent = s;
+    chip.addEventListener('click', () => sendQuestion(s));
+    wrap.appendChild(chip);
+  }
+
+  row.appendChild(wrap);
+}
+
+function appendUserMessage(text, { switchView = true } = {}) {
+  if (switchView) {
+    welcomeView.hidden = true;
+    messagesList.hidden = false;
+  }
 
   const row = document.createElement('div');
   row.className = 'msg-row is-user';
@@ -482,7 +898,7 @@ function appendUserMessage(text) {
 
   row.append(meta, bubble);
   messagesList.appendChild(row);
-  scrollToBottom(true);
+  if (switchView) scrollToBottom(true);
 }
 
 function createAssistantMessageShell() {
@@ -498,7 +914,8 @@ function createAssistantMessageShell() {
 
   const content = document.createElement('div');
   content.className = 'msg-content';
-  content.innerHTML = '<div class="typing-dots" aria-label="Escribiendo respuesta"><span></span><span></span><span></span></div>';
+  content.innerHTML =
+    '<div class="typing-dots" aria-label="Escribiendo respuesta"><span></span><span></span><span></span></div>';
 
   const actions = document.createElement('div');
   actions.className = 'msg-actions';
@@ -518,6 +935,17 @@ function createAssistantMessageShell() {
   return { row, content, actions, copyBtn };
 }
 
+async function appendRestoredAssistantMessage(text, suggestions = []) {
+  const shell = createAssistantMessageShell();
+  await renderSafeMarkdown(shell.content, text);
+  renderSmartActionPills(shell.content, text);
+  shell.actions.hidden = false;
+  shell.copyBtn.addEventListener('click', () => copyText(text, 'Respuesta copiada'));
+  if (suggestions?.length) {
+    renderFollowUpChips(shell.row, suggestions);
+  }
+}
+
 function resetTextarea() {
   chatInput.value = '';
   if (!CSS.supports('field-sizing', 'content')) {
@@ -529,9 +957,16 @@ async function sendQuestion(rawText) {
   const message = rawText.trim();
   if (!message || state.isStreaming) return;
 
+  if (!navigator.onLine) {
+    showToast('Sin internet · Usa la Guía rápida offline');
+    openGuideModal();
+    return;
+  }
+
   state.isStreaming = true;
   sendBtn.disabled = true;
   resetTextarea();
+  clearAllFollowUpBars();
 
   appendUserMessage(message);
   const shell = createAssistantMessageShell();
@@ -570,9 +1005,13 @@ async function sendQuestion(rawText) {
       throw new Error('No recibí texto de respuesta. Intenta preguntar nuevamente.');
     }
 
+    const suggestions = Array.isArray(data?.suggestions) ? data.suggestions : [];
+
     await renderSafeMarkdown(shell.content, accumulated);
+    renderSmartActionPills(shell.content, accumulated);
     shell.actions.hidden = false;
     shell.copyBtn.addEventListener('click', () => copyText(accumulated, 'Respuesta copiada'));
+    renderFollowUpChips(shell.row, suggestions);
 
     state.history.push(
       { role: 'user', text: message },
@@ -581,13 +1020,20 @@ async function sendQuestion(rawText) {
     if (state.history.length > 16) {
       state.history = state.history.slice(-16);
     }
+
+    state.messages.push(
+      { role: 'user', text: message },
+      { role: 'model', text: accumulated, suggestions }
+    );
+    saveMessages(state.traveler, state.messages);
+
     scrollToBottom(true);
   } catch (err) {
     shell.row.classList.add('is-error');
     const rawMsg = err?.message || '';
     shell.content.textContent =
       rawMsg === 'Load failed' || rawMsg === 'Failed to fetch'
-        ? 'Se interrumpió la conexión con el servidor. Revisa tu señal e intenta de nuevo.'
+        ? 'Se interrumpió la conexión con el servidor. Revisa tu señal o usa la Guía rápida offline.'
         : rawMsg || 'Error de conexión al consultar el asistente.';
     scrollToBottom(true);
   } finally {
@@ -623,10 +1069,10 @@ chatForm.addEventListener('submit', (event) => {
 newChatBtn.addEventListener('click', () => {
   if (state.isStreaming) return;
   state.history = [];
+  state.messages = [];
+  clearSavedMessages(state.traveler);
   messagesList.replaceChildren();
-  messagesList.hidden = true;
-  welcomeView.hidden = false;
-  chatScroll.scrollTop = 0;
+  showWelcomeView();
   showToast('Nueva conversación lista');
 });
 
@@ -636,26 +1082,46 @@ logoutBtn.addEventListener('click', async () => {
   } catch {
     // ignore
   }
+  clearOfflineGuide();
+  clearSavedMessages(state.traveler);
   state.history = [];
+  state.messages = [];
   messagesList.replaceChildren();
-  messagesList.hidden = true;
-  welcomeView.hidden = false;
   showLockScreen();
 });
 
-/* ==================== BOOTSTRAP ==================== */
+/* ==================== SERVICE WORKER + BOOTSTRAP ==================== */
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+}
+
 async function init() {
-  setupDialogClosedByFallback();
+  setupDialogClosedByFallback(guideDialog);
+  setupDialogClosedByFallback(displayDialog);
+  registerServiceWorker();
+  syncOfflineUI();
+
   try {
     const res = await fetch('/api/session', { cache: 'no-store' });
     const data = await res.json();
     if (data?.authenticated && data?.quickCards) {
-      enterApp(data.quickCards, data.geminiConfigured, data.traveler);
+      await enterApp(data.quickCards, data.geminiConfigured, data.traveler);
       return;
     }
   } catch {
-    // fallback to lock screen
+    // Si estamos sin internet pero ya desbloqueamos en este celular, cargar Guía rápida offline
+    const cached = loadOfflineGuide();
+    if (cached?.quickCards) {
+      state.isOffline = true;
+      await enterApp(cached.quickCards, true, cached.traveler);
+      return;
+    }
   }
+
   showLockScreen();
 }
 

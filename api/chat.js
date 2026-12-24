@@ -1,6 +1,10 @@
 import { GoogleGenAI } from '@google/genai';
 import { getSession, readJsonBody, sendJson } from '../server/auth.js';
-import { buildLocalFallbackAnswer, buildSystemInstruction } from '../server/knowledge.js';
+import {
+  buildFollowUpSuggestions,
+  buildLocalFallbackAnswer,
+  buildSystemInstruction
+} from '../server/knowledge.js';
 
 const MAX_MESSAGE_LEN = 1500;
 const MAX_HISTORY_TURNS = 12;
@@ -258,7 +262,11 @@ export default async function handler(req, res) {
 
   if (!apiKey) {
     const fallback = buildLocalFallbackAnswer(message);
-    return sendJson(res, 200, { text: fallback, mode: 'local' });
+    return sendJson(res, 200, {
+      text: fallback,
+      mode: 'local',
+      suggestions: buildFollowUpSuggestions(message, fallback)
+    });
   }
 
   try {
@@ -267,7 +275,12 @@ export default async function handler(req, res) {
     const contents = [...history, { role: 'user', parts: [{ text: message }] }];
 
     const result = await generateWithFallback({ ai, primaryModel, contents, systemInstruction });
-    return sendJson(res, 200, { text: result.text, mode: 'gemini', model: result.model });
+    return sendJson(res, 200, {
+      text: result.text,
+      mode: 'gemini',
+      model: result.model,
+      suggestions: buildFollowUpSuggestions(message, result.text)
+    });
   } catch (err) {
     const info = extractErrorInfo(err);
     console.error('[api/chat] Final Gemini error:', info.status, info.apiStatus, info.code, info.detail);
@@ -279,7 +292,11 @@ export default async function handler(req, res) {
         ? '> **Respuesta desde el Documento Maestro** *(Tu proyecto de Google AI Studio devolvió cuota `limit: 0` para Gemini — revisa tus límites en [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit)).*\n\n'
         : '> **Respuesta desde el Documento Maestro** *(Gemini alcanzó su límite temporal de consultas HTTP 429; te muestro igual la información oficial del viaje).*\n\n';
       const fallback = buildLocalFallbackAnswer(message, banner);
-      return sendJson(res, 200, { text: fallback, mode: 'local-fallback' });
+      return sendJson(res, 200, {
+        text: fallback,
+        mode: 'local-fallback',
+        suggestions: buildFollowUpSuggestions(message, fallback)
+      });
     }
 
     return sendJson(res, 200, { error: formatFriendlyError(err) });

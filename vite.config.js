@@ -14,7 +14,8 @@ function localApiPlugin() {
           '/api/auth': './api/auth.js',
           '/api/session': './api/session.js',
           '/api/logout': './api/logout.js',
-          '/api/chat': './api/chat.js'
+          '/api/chat': './api/chat.js',
+          '/api/doc': './api/doc.js'
         };
         const target = routes[urlPath];
         if (!target) return next();

@@ -7,8 +7,13 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Viaje India" />
     <title>Asistente de Viaje · India 2026–2027</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -118,7 +123,7 @@
     <!-- Aplicación principal del chatbot (renderizada solo tras verificar el PIN) -->
     <div id="app-shell" class="app-shell" hidden>
       <header class="app-header">
-        <div class="header-brand">
+        <button id="brand-home-btn" type="button" class="header-brand" aria-label="Volver al inicio y tarjetas rápidas">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
               <path d="M16 3L19.5 12.5L29 16L19.5 19.5L16 29L12.5 19.5L3 16L12.5 12.5L16 3Z" fill="currentColor" />
@@ -134,7 +139,7 @@
               <span class="brand-dates-extra"> · 29 dic–21 ene</span>
             </p>
           </div>
-        </div>
+        </button>
 
         <div class="header-actions">
           <button id="open-guide-btn" type="button" class="header-pill-btn">
@@ -162,6 +167,11 @@
         </div>
       </header>
 
+      <!-- Aviso sin conexión (Guía rápida disponible offline) -->
+      <div id="offline-banner" class="mode-banner" hidden>
+        Sin conexión a internet · La <strong>Guía rápida</strong>, Checklist y Conversor siguen disponibles offline
+      </div>
+
       <!-- Aviso solo si falta Gemini API Key -->
       <div id="mode-banner" class="mode-banner" hidden>
         Modo consulta local · agrega <code>GEMINI_API_KEY</code> en Vercel para activar Gemini
@@ -170,8 +180,16 @@
       <!-- Área principal con scroll -->
       <main id="chat-scroll" class="chat-scroll">
         <div class="chat-inner">
-          <!-- Pantalla de bienvenida + Tarjetas de acceso rápido -->
+          <!-- Pantalla de bienvenida + Tarjeta inteligente + Tarjetas de acceso rápido -->
           <section id="welcome-view" class="welcome-view" aria-label="Accesos rápidos del viaje">
+            <div id="resume-chat-bar" class="resume-chat-bar" hidden>
+              <button id="resume-chat-btn" type="button" class="resume-chat-btn">
+                ← Volver a tu conversación activa
+              </button>
+            </div>
+
+            <div id="next-milestone-slot" class="next-milestone-slot"></div>
+
             <div class="welcome-hero">
               <p class="welcome-badge">Barcelona · Estambul · Ahmedabad · Roma</p>
               <h2 id="welcome-heading" class="welcome-heading">¿Qué necesitas revisar del viaje?</h2>
@@ -254,6 +272,30 @@
             Preguntar al asistente sobre esta sección
           </button>
         </footer>
+      </div>
+    </dialog>
+
+    <!-- Modal nativo <dialog> para "Mostrar en grande" (taxista / inmigración / mesón) -->
+    <dialog id="display-dialog" class="display-dialog" closedby="any" aria-labelledby="display-dialog-label">
+      <div class="display-card">
+        <header class="display-header">
+          <h1 id="display-dialog-label" class="display-label">Mostrar en pantalla</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Cerrar vista ampliada" autofocus>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </form>
+        </header>
+        <p id="display-dialog-value" class="display-value"></p>
+        <p id="display-dialog-sub" class="display-sub"></p>
+        <div class="display-actions">
+          <button id="display-copy-btn" type="button" class="primary-btn display-copy-btn">
+            Copiar texto
+          </button>
+        </div>
       </div>
     </dialog>
 

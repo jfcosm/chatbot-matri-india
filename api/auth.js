@@ -10,6 +10,7 @@ import {
   verifyPin
 } from '../server/auth.js';
 import { QUICK_CARDS } from '../server/knowledge.js';
+import { listPrivateDocs } from './doc.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -69,7 +70,7 @@ export default async function handler(req, res) {
     {
       ok: true,
       traveler,
-      quickCards: QUICK_CARDS,
+      quickCards: { ...QUICK_CARDS, documents: listPrivateDocs() },
       geminiConfigured: Boolean((process.env.GEMINI_API_KEY || '').trim())
     },
     { 'Set-Cookie': cookie }

@@ -97,7 +97,10 @@ export const QUICK_CARDS = {
           route: 'SCL (T2) → BOG (T1) → BCN (T1)',
           time: '16:15 → 20:20 · escala 1h 05m · 21:25 → 13:30 (+1)',
           meta: 'PNR: B8DPW7 · Tarifa Light (0PC, sin bodega) · 4 pax',
-          copyValue: 'B8DPW7'
+          copyValue: 'B8DPW7',
+          displayLabel: 'PNR Avianca (AV116 / AV180)',
+          displayValue: 'B8DPW7',
+          displaySub: 'SCL (T2) → BOG (T1) → BCN (T1) · 29 dic 16:15'
         },
         {
           badge: '2. Ida · 31 dic',
@@ -105,7 +108,10 @@ export const QUICK_CARDS = {
           route: 'BCN (T2C) → SAW (Main Terminal)',
           time: '12:45 → 18:20',
           meta: 'PNR Claudio: 2JEYCA · Bundle (20 kg bodega) · Verificar PNR familiar',
-          copyValue: '2JEYCA'
+          copyValue: '2JEYCA',
+          displayLabel: 'PNR Pegasus (PC1092 · Claudio)',
+          displayValue: '2JEYCA',
+          displaySub: 'BCN (T2C) → SAW (Sabiha Gökçen) · 31 dic 12:45'
         },
         {
           badge: '3. Ida · 4–5 ene',
@@ -113,7 +119,10 @@ export const QUICK_CARDS = {
           route: 'IST → SHJ (4h 50m) → AMD',
           time: '14:05 → 04:20 (+1) · Total 11h 45m',
           meta: 'PNR: 6QC4IP · Basic (sin bodega) · 6 pax · Asientos: 25B–E, 26D, 26E',
-          copyValue: '6QC4IP'
+          copyValue: '6QC4IP',
+          displayLabel: 'PNR Air Arabia Ida (G9322 / G9418)',
+          displayValue: '6QC4IP',
+          displaySub: 'Sale desde IST (NO SAW) · 4 ene 14:05 · 6 pax'
         },
         {
           badge: '4. Vuelta · 15 ene',
@@ -121,7 +130,10 @@ export const QUICK_CARDS = {
           route: 'AMD (T2) → SHJ (1h 25m) → FCO (T3)',
           time: '05:00 → 06:30 · 07:55 → 11:40',
           meta: 'PNR: 6X5UVP · Value (30 kg bodega c/u) · 4 pax · Equipaje sigue a Roma',
-          copyValue: '6X5UVP'
+          copyValue: '6X5UVP',
+          displayLabel: 'PNR Air Arabia Vuelta (G9419 / G9668)',
+          displayValue: '6X5UVP',
+          displaySub: 'AMD (T2) → SHJ → FCO (T3) · 15 ene 05:00 · 30 kg'
         },
         {
           badge: '5. Vuelta · 19 ene',
@@ -129,7 +141,10 @@ export const QUICK_CARDS = {
           route: 'FCO → BCN',
           time: '17:05 → 18:55',
           meta: 'PNR: D55KXW · Plus (20 kg bodega, SIN carry-on arriba) · Asientos: 23E, 24E, 23F, 24F',
-          copyValue: 'D55KXW'
+          copyValue: 'D55KXW',
+          displayLabel: 'PNR Ryanair (FR6342)',
+          displayValue: 'D55KXW',
+          displaySub: 'FCO → BCN · 19 ene 17:05 · Solo boarding pass en App'
         },
         {
           badge: '6. Vuelta · 20–21 ene',
@@ -137,7 +152,10 @@ export const QUICK_CARDS = {
           route: 'BCN (T1) → BOG (T1) → SCL (T2)',
           time: '15:30 → 20:25 · escala 1h 20m · 21:45 → 05:45 (+1)',
           meta: 'PNR: B8DPW7 · Classic (1 × 23 kg bodega c/u) · 4 pax',
-          copyValue: 'B8DPW7'
+          copyValue: 'B8DPW7',
+          displayLabel: 'PNR Avianca Vuelta (AV181 / AV97)',
+          displayValue: 'B8DPW7',
+          displaySub: 'BCN (T1) → BOG (T1) → SCL (T2) · 20 ene 15:30 · 23 kg'
         }
       ]
     },
@@ -191,7 +209,10 @@ export const QUICK_CARDS = {
           route: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008',
           time: 'Confirmar check-in madrugada 5 ene (04:20) y check-out 15 ene (vuelo 05:00)',
           meta: 'Cubierto por Rajeshkumar y Chhayaben Patel (hotel, comidas y traslados locales).',
-          copyValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India'
+          copyValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+          displayLabel: 'Dirección Hotel Ahmedabad (mostrar al taxista)',
+          displayValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+          displaySub: 'Contacto local: Rajeshkumar Patel +91 70487 89150'
         },
         {
           badge: '15 al 19 ene · Airbnb',
@@ -200,6 +221,9 @@ export const QUICK_CARDS = {
           time: 'Check-in >16:00 (llegamos 11:40, coordinar maletas) · Check-out 10:00',
           meta: 'Código: HMH8MRF4P2 · Key&Stay (+39 375 843 9757) · Registro obligatorio de pasaportes.',
           copyValue: 'Clivo di Monte del Gallo, 43, 00165 Roma RM, Italy',
+          displayLabel: 'Dirección Airbnb Roma (mostrar al taxista)',
+          displayValue: 'Clivo di Monte del Gallo, 43, 00165 Roma RM, Italy',
+          displaySub: 'Gallo Hill Retreat · Reserva HMH8MRF4P2 · +39 375 843 9757',
           linkUrl: 'https://maps.google.com/maps?daddr=41.8969292,12.4530377',
           linkLabel: 'Abrir en Google Maps'
         }
@@ -269,7 +293,10 @@ export const QUICK_CARDS = {
           route: 'ETA: 902F54AEQ · App ID: I022V0F49826',
           time: 'e-Tourist Visa 30 días, entradas múltiples',
           meta: 'Corrección de género (MALE) verificada e impresa.',
-          copyValue: '902F54AEQ'
+          copyValue: '902F54AEQ',
+          displayLabel: 'e-Visa India · Francisco Carle',
+          displayValue: '902F54AEQ',
+          displaySub: 'App ID: I022V0F49826 · GRANTED hasta 04 abr 2027'
         },
         {
           badge: 'GRANTED · Válida 05 abr 2027',
@@ -277,14 +304,20 @@ export const QUICK_CARDS = {
           route: 'ETA: 902F6573Q · App ID: I022V0F46526',
           time: 'e-Tourist Visa 30 días, entradas múltiples',
           meta: 'Aprobada e impresa · Vacuna Tres Vírica al día.',
-          copyValue: '902F6573Q'
+          copyValue: '902F6573Q',
+          displayLabel: 'e-Visa India · María Pía Rodríguez',
+          displayValue: '902F6573Q',
+          displaySub: 'App ID: I022V0F46526 · GRANTED hasta 05 abr 2027'
         },
         {
           badge: 'GRANTED · Válida 04 abr 2027',
           title: 'Helena y Celeste Carle',
           route: 'Helena: 902F54A5Q · Celeste: 902F5251Q',
           time: 'App IDs: I022V0F49F26 y I022V0F4A726',
-          meta: 'Aprobadas e impresas · Vacunas escolares al día.'
+          meta: 'Aprobadas e impresas · Vacunas escolares al día.',
+          displayLabel: 'e-Visas India · Helena y Celeste',
+          displayValue: '902F54A5Q / 902F5251Q',
+          displaySub: 'Helena (I022V0F49F26) · Celeste (I022V0F4A726)'
         },
         {
           badge: 'Pendiente',
@@ -354,8 +387,292 @@ export const QUICK_CARDS = {
         }
       ]
     }
-  ]
+  ],
+  timeline: [
+    {
+      id: 'flight-1',
+      date: '2026-12-29',
+      startIso: '2026-12-29T16:15:00-03:00',
+      category: 'vuelos',
+      badge: 'Vuelo 1 · Ida',
+      title: 'Avianca AV116 / AV180 · SCL → BOG → BCN',
+      subtitle: 'Sale 16:15 desde SCL (T2) · Escala 1h 05m en BOG sin salir de zona internacional',
+      alert: 'Tarifa Light sin bodega · Llevar solo carry-on (55×35×20 cm / 7 kg) + artículo personal.',
+      copyValue: 'B8DPW7',
+      displayLabel: 'PNR Avianca Ida (AV116 / AV180)',
+      displayValue: 'B8DPW7',
+      displaySub: 'SCL (T2) 16:15 → BOG (T1) → BCN (T1)'
+    },
+    {
+      id: 'bcn-arrive',
+      date: '2026-12-30',
+      startIso: '2026-12-30T13:30:00+01:00',
+      category: 'alojamientos',
+      badge: 'Llegada a Europa',
+      title: 'Llegada a Barcelona (BCN T1 · 13:30)',
+      subtitle: 'Noche en Barcelona (30–31 dic) · Francisco recupera horas de trabajo por la tarde',
+      alert: 'Recordar agregar dirección y reserva del hotel de Barcelona al documento maestro.'
+    },
+    {
+      id: 'flight-2',
+      date: '2026-12-31',
+      startIso: '2026-12-31T12:45:00+01:00',
+      category: 'vuelos',
+      badge: 'Vuelo 2 · Año Nuevo en Estambul',
+      title: 'Pegasus PC1092 · BCN (T2C) → SAW',
+      subtitle: 'Despega 12:45 · Llega 18:20 a Sabiha Gökçen (SAW, lado asiático)',
+      alert: 'Aterrizan en SAW (lado asiático), pero el 4 de enero despegan desde IST (lado europeo).',
+      copyValue: '2JEYCA',
+      displayLabel: 'PNR Pegasus PC1092 (Claudio)',
+      displayValue: '2JEYCA',
+      displaySub: 'BCN (T2C) 12:45 → SAW 18:20 · Bundle 20 kg'
+    },
+    {
+      id: 'flight-3',
+      date: '2027-01-04',
+      startIso: '2027-01-04T14:05:00+03:00',
+      category: 'vuelos',
+      badge: 'Vuelo 3 · Rumbo a India',
+      title: 'Air Arabia G9322 / G9418 · IST → SHJ → AMD',
+      subtitle: 'Sale 14:05 desde IST (NO SAW) · 6 pax · Asientos 25B–E, 26D, 26E',
+      alert: 'Tarifa Basic sin bodega · Carry-on máx. 7 kg (55×40×20 cm) + personal 3 kg (33×25×20 cm).',
+      copyValue: '6QC4IP',
+      displayLabel: 'PNR Air Arabia Ida (6 pax)',
+      displayValue: '6QC4IP',
+      displaySub: 'Sale desde IST 14:05 → SHJ → AMD (04:20 +1)'
+    },
+    {
+      id: 'amd-arrive',
+      date: '2027-01-05',
+      startIso: '2027-01-05T04:20:00+05:30',
+      category: 'alojamientos',
+      badge: 'Llegada a India',
+      title: 'Llegada a Ahmedabad (AMD · 04:20)',
+      subtitle: 'Hotel familia del novio: Balvatika, Maninagar · Contacto Rajesh +91 70487 89150',
+      alert: 'Tener a mano ETA impresa + pasaporte + Carta de Invitación + captura correo Embajada.',
+      copyValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+      displayLabel: 'Dirección Hotel Ahmedabad (taxista)',
+      displayValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+      displaySub: 'Rajeshkumar Patel: +91 70487 89150'
+    },
+    {
+      id: 'wedding-1',
+      date: '2027-01-07',
+      startIso: '2027-01-07T14:30:00+05:30',
+      category: 'matrimonio',
+      badge: 'Matrimonio · Día 1',
+      title: 'Mehndi Celebration (14:30) + Dosa Evening',
+      subtitle: 'Henna tradicional, música acústica y cena informal con dosa en vivo',
+      alert: 'Paleta sugerida: verdes botánicos y tonos henna.'
+    },
+    {
+      id: 'wedding-2',
+      date: '2027-01-08',
+      startIso: '2027-01-08T14:00:00+05:30',
+      category: 'matrimonio',
+      badge: 'Matrimonio · Día 2',
+      title: 'Haldi Carnival (14:00) + Sangeet & Dinner (19:30)',
+      subtitle: 'Tarde de cúrcuma y juegos · Noche de baile gujarati (Garba y Dandiya Raas)',
+      alert: 'Haldi: ropa cómoda lavanda/lila/amarillo que pueda mancharse. Sangeet: ciruela, púrpura y dorado.'
+    },
+    {
+      id: 'wedding-3',
+      date: '2027-01-09',
+      startIso: '2027-01-09T15:00:00+05:30',
+      category: 'matrimonio',
+      badge: 'Matrimonio · Ceremonia Principal',
+      title: 'The Wedding Ceremony · Manny & Blue (~15:00)',
+      subtitle: 'Ceremonia principal gujarati en mandap: Varmala y Mangal Pheras',
+      alert: 'Paleta ceremonial: marfil, rojo/vino y dorado.'
+    },
+    {
+      id: 'wedding-4',
+      date: '2027-01-10',
+      startIso: '2027-01-10T10:00:00+05:30',
+      category: 'matrimonio',
+      badge: 'Matrimonio · Día 4',
+      title: 'Grah Shanti (ritual familiar)',
+      subtitle: 'Confirmar horario y dirección exacta con Manny y Blue en terreno.'
+    },
+    {
+      id: 'flight-4',
+      date: '2027-01-15',
+      startIso: '2027-01-15T05:00:00+05:30',
+      category: 'vuelos',
+      badge: 'Vuelo 4 · Rumbo a Roma',
+      title: 'Air Arabia G9419 / G9668 · AMD → SHJ → FCO',
+      subtitle: 'Sale 05:00 · Llega a Roma FCO (T3) a las 11:40 · Check-in Airbnb >16:00',
+      alert: 'Escala corta 1h 25m en SHJ (maleta sigue a Roma). Coordinar guarda de maletas con Key&Stay (+39 375 843 9757).',
+      copyValue: '6X5UVP',
+      displayLabel: 'PNR Air Arabia Vuelta + Airbnb Roma',
+      displayValue: '6X5UVP',
+      displaySub: 'Airbnb: Clivo di Monte del Gallo, 43, Roma · HMH8MRF4P2'
+    },
+    {
+      id: 'flight-5',
+      date: '2027-01-19',
+      startIso: '2027-01-19T17:05:00+01:00',
+      category: 'vuelos',
+      badge: 'Vuelo 5 · Roma → Barcelona',
+      title: 'Ryanair FR6342 · FCO → BCN (17:05)',
+      subtitle: 'Check-out Airbnb 10:00 · Asientos 23E, 24E, 23F, 24F · Bodega 20 kg c/u',
+      alert: 'SOLO boarding pass digital en la app de Ryanair. Tarifa Plus NO incluye carry-on arriba.',
+      copyValue: 'D55KXW',
+      displayLabel: 'PNR Ryanair (FR6342)',
+      displayValue: 'D55KXW',
+      displaySub: 'FCO 17:05 → BCN 18:55 · App Ryanair obligatoria'
+    },
+    {
+      id: 'flight-6',
+      date: '2027-01-20',
+      startIso: '2027-01-20T15:30:00+01:00',
+      category: 'vuelos',
+      badge: 'Vuelo 6 · Regreso a Chile',
+      title: 'Avianca AV181 / AV97 · BCN → BOG → SCL',
+      subtitle: 'Sale 15:30 desde BCN (T1) · Llega a Santiago el 21 ene a las 05:45',
+      alert: 'Tarifa Classic incluye 1 × 23 kg en bodega por pasajero + carry-on 10 kg.',
+      copyValue: 'B8DPW7',
+      displayLabel: 'PNR Avianca Regreso (AV181 / AV97)',
+      displayValue: 'B8DPW7',
+      displaySub: 'BCN (T1) 15:30 → BOG (T1) → SCL (T2) 05:45 (+1)'
+    }
+  ],
+  checklist: [
+    { id: 'eta-impresa', group: 'Documentación y salud', text: 'Llevar copia impresa de las e-Visas (ETA) de India de cada pasajero' },
+    { id: 'carta-invitacion', group: 'Documentación y salud', text: 'Imprimir y llevar copia digital de la Carta de Invitación de Rajeshkumar Patel' },
+    { id: 'correo-embajada', group: 'Documentación y salud', text: 'Guardar captura del correo de la Embajada de India (exención Fiebre Amarilla)' },
+    { id: 'pasaportes', group: 'Documentación y salud', text: 'Verificar pasaportes físicos (vigencia >6 meses) — obligatorios también para Airbnb Roma' },
+    { id: 'vacuna-srp', group: 'Documentación y salud', text: 'Confirmar vacuna Tres Vírica (SRP) de Francisco en CESFAM Las Compañías' },
+    { id: 'seguro-medico', group: 'Documentación y salud', text: 'Llevar póliza y WhatsApp 24/7 del seguro médico de viaje' },
+    { id: 'app-ryanair', group: 'Vuelos y equipaje', text: 'Instalar la app oficial de Ryanair y hacer check-in online (no aceptan papel)' },
+    { id: 'priority-ryanair', group: 'Vuelos y equipaje', text: 'Definir/comprar Priority & 2 Cabin Bags en Ryanair si vuelven con carry-on arriba' },
+    { id: 'medidas-ida', group: 'Vuelos y equipaje', text: 'Validar equipaje de ida: carry-on ≤ 55×35×20 cm (7 kg) + personal ≤ 33×25×15 cm (3 kg)' },
+    { id: 'roaming-esim', group: 'Conectividad y reglas', text: 'Activar Roaming Entel o eSIM (Airalo/Holafly) y guardar contactos de soporte Entel' },
+    { id: 'no-satelital', group: 'Conectividad y reglas', text: 'Recordar prohibición estricta de ingresar teléfonos satelitales a India' }
+  ],
+  pendientes: [
+    {
+      title: 'Hoteles de Barcelona (30–31 dic y 19–20 ene) y Estambul (31 dic–4 ene)',
+      detail: 'Falta cargar nombre del hotel, dirección, código de reserva y horarios de check-in/out.'
+    },
+    {
+      title: 'Seguro médico de viaje',
+      detail: 'Falta agregar aseguradora, número de póliza y teléfono/WhatsApp de asistencia 24/7.'
+    },
+    {
+      title: 'PNR familiar de Pegasus (PC1092 · 31 dic)',
+      detail: 'El código capturado (2JEYCA) corresponde al ticket de Claudio; verificar el PNR familiar y que indique tarifa BNDL (20 kg).'
+    },
+    {
+      title: 'Salones del matrimonio (7–10 ene) y e-Visas de Claudio y Rocío',
+      detail: 'Confirmar direcciones exactas de cada salón con Manny y Blue, y cargar ETAs de Claudio/Rocío si confirman viaje a India.'
+    }
+  ],
+  smartPatterns: {
+    codes: [
+      { code: 'B8DPW7', label: 'PNR Avianca' },
+      { code: '2JEYCA', label: 'PNR Pegasus' },
+      { code: '6QC4IP', label: 'PNR Air Arabia Ida' },
+      { code: '6X5UVP', label: 'PNR Air Arabia Vuelta' },
+      { code: 'D55KXW', label: 'PNR Ryanair' },
+      { code: 'HMH8MRF4P2', label: 'Airbnb Roma' },
+      { code: '902F54AEQ', label: 'ETA Francisco' },
+      { code: '902F6573Q', label: 'ETA María Pía' },
+      { code: '902F54A5Q', label: 'ETA Helena' },
+      { code: '902F5251Q', label: 'ETA Celeste' }
+    ],
+    addresses: [
+      {
+        keywords: ['maninagar', 'balvatika', 'lg hospital'],
+        label: 'Hotel Ahmedabad',
+        value: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+        sub: 'Rajeshkumar Patel: +91 70487 89150'
+      },
+      {
+        keywords: ['monte del gallo', 'gallo hill', '00165 roma'],
+        label: 'Airbnb Roma',
+        value: 'Clivo di Monte del Gallo, 43, 00165 Roma RM, Italy',
+        sub: 'Reserva HMH8MRF4P2 · Key&Stay +39 375 843 9757'
+      }
+    ]
+  }
 };
+
+/**
+ * Genera 3 preguntas de seguimiento relevantes según el tema consultado (0 ms de latencia extra).
+ */
+export function buildFollowUpSuggestions(question = '', answer = '') {
+  const text = `${question} ${answer}`
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const pools = [
+    {
+      match: /(estambul|istanbul|saw|ist|pegasus|arabia)/,
+      suggestions: [
+        '¿Cuáles son nuestros asientos y PNR de Air Arabia a India?',
+        '¿Qué equipaje podemos llevar en Pegasus y Air Arabia?',
+        '¿A qué hora llegamos al hotel en Ahmedabad?'
+      ]
+    },
+    {
+      match: /(ryanair|priority|boarding|roma|airbnb|fco)/,
+      suggestions: [
+        '¿Cuánto cuesta agregar Priority & 2 Cabin Bags en Ryanair?',
+        '¿Cuáles son la dirección y horarios del Airbnb en Roma?',
+        '¿Cuánto equipaje de bodega tenemos en toda la vuelta?'
+      ]
+    },
+    {
+      match: /(equipaje|maleta|medida|kilo|bodega|cabina|carry)/,
+      suggestions: [
+        '¿Qué conviene hacer con el carry-on en Ryanair?',
+        '¿Qué incluye cada vuelo en equipaje de ida y vuelta?',
+        '¿Cómo funciona el promedio de peso en Ryanair?'
+      ]
+    },
+    {
+      match: /(fiebre|amarilla|vacuna|visa|eta|migracion|pasaporte|embajada)/,
+      suggestions: [
+        '¿Qué documentos obligatorios hay que mostrar al llegar a India?',
+        '¿Cuáles son los números de ETA aprobados de la familia?',
+        '¿Cuál es el teléfono de soporte 24/7 de e-Visa y la Embajada?'
+      ]
+    },
+    {
+      match: /(boda|matrimonio|mehndi|haldi|sangeet|dosa|shanti|traje|manny|blue)/,
+      suggestions: [
+        '¿Qué colores o vestimenta corresponden a cada evento de la boda?',
+        '¿Cuál es la dirección del hotel en Ahmedabad y el contacto local?',
+        '¿Qué medidas de traje envió Francisco al sastre?'
+      ]
+    },
+    {
+      match: /(entel|roaming|esim|airalo|holafly|internet|telefono|contacto)/,
+      suggestions: [
+        '¿Cuál es la comparativa de precios entre Entel, Airalo y Holafly?',
+        '¿Qué contactos de emergencia tenemos en India y Roma?',
+        '¿Qué datos siguen pendientes por completar antes de viajar?'
+      ]
+    }
+  ];
+
+  const qNorm = question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  for (const pool of pools) {
+    if (pool.match.test(text)) {
+      return pool.suggestions
+        .filter((s) => !qNorm.includes(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 18)))
+        .slice(0, 3);
+    }
+  }
+
+  return [
+    '¿Cuál es la regla de oro de medidas y peso del equipaje?',
+    '¿Cuál es la agenda completa del matrimonio de Manny y Blue?',
+    '¿Qué alertas críticas de aeropuertos no podemos olvidar?'
+  ];
+}
 
 /**
  * Fallback local determinista si GEMINI_API_KEY no está configurada o alcanza cuota 429.
