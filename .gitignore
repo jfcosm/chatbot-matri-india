@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables (NEVER commit secrets or PINs)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel
+
+# OS / Editor
+.DS_Store
+*.log
