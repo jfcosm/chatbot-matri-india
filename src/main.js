@@ -571,38 +571,71 @@ async function sendQuestion(rawText) {
       throw new Error(errData.error || 'No se pudo procesar tu consulta.');
     }
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('application/json')) {
+      const json = await res.json().catch(() => ({}));
+      if (json.error) throw new Error(json.error);
+      if (json.text) accumulated = json.text;
+    } else if (res.body && typeof res.body.getReader === 'function') {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+      const processFrames = (flushAll = false) => {
+        const normalized = buffer.replace(/\r\n/g, '\n');
+        const frames = normalized.split('\n\n');
+        buffer = flushAll ? '' : frames.pop() || '';
 
-      const frames = buffer.split('\n\n');
-      buffer = frames.pop() || '';
+        for (const frame of frames) {
+          const dataLines = frame
+            .split('\n')
+            .filter((l) => l.startsWith('data:'))
+            .map((l) => l.slice(5).trim());
+          if (dataLines.length === 0) continue;
 
-      for (const frame of frames) {
-        const line = frame
-          .split('\n')
-          .find((l) => l.startsWith('data: '));
+          let evt;
+          try {
+            evt = JSON.parse(dataLines.join('\n'));
+          } catch {
+            continue;
+          }
+
+          if (evt.error) {
+            throw new Error(evt.error);
+          }
+
+          if (evt.text) {
+            accumulated += evt.text;
+            scheduleRender();
+          }
+        }
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        processFrames(false);
+      }
+
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        processFrames(true);
+      }
+    } else {
+      // Fallback para navegadores sin ReadableStream en fetch
+      const rawText = await res.text();
+      for (const frame of rawText.replace(/\r\n/g, '\n').split('\n\n')) {
+        const line = frame.split('\n').find((l) => l.startsWith('data:'));
         if (!line) continue;
-
-        let evt;
         try {
-          evt = JSON.parse(line.slice(6));
-        } catch {
-          continue;
-        }
-
-        if (evt.error) {
-          throw new Error(evt.error);
-        }
-
-        if (evt.text) {
-          accumulated += evt.text;
-          scheduleRender();
+          const evt = JSON.parse(line.slice(5).trim());
+          if (evt.error) throw new Error(evt.error);
+          if (evt.text) accumulated += evt.text;
+        } catch (parseErr) {
+          if (parseErr instanceof Error && !parseErr.message.includes('JSON')) {
+            throw parseErr;
+          }
         }
       }
     }

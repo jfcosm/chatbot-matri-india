@@ -49,6 +49,9 @@ function formatFriendlyError(err) {
   if (code === 'DOC_NOT_FOUND') {
     return 'No se encontró el documento maestro del viaje en el servidor (DOC_NOT_FOUND).';
   }
+  if (code === 'EMPTY_RESPONSE') {
+    return `Gemini no devolvió texto (${err?.model || 'modelo'} · ${err?.reason || 'vacío'}). Intenta preguntar de nuevo.`;
+  }
   if (
     lower.includes('api_key_invalid') ||
     lower.includes('api key not valid') ||
@@ -95,11 +98,11 @@ function scoreDiscoveredModel(modelId) {
 }
 
 async function discoverActiveModels(ai) {
-  const EXCLUDE = /(embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|aqa|live|transcribe|vision-only)/i;
+  const EXCLUDE = /(embedding|imagen|veo|tts|audio|image|robotics|computer-use|deep-research|aqa|live|transcribe|vision|lyria|gemma|bison|gecko|learnlm|customtools)/i;
   const found = [];
 
   try {
-    const pager = await ai.models.list();
+    const pager = await ai.models.list({ config: { pageSize: 100 } });
     for await (const m of pager) {
       const rawName = typeof m?.name === 'string' ? m.name : '';
       const id = rawName.replace(/^models\//, '');
@@ -109,6 +112,7 @@ async function discoverActiveModels(ai) {
         continue;
       }
       found.push(id);
+      if (found.length >= 25) break;
     }
   } catch (err) {
     console.error('[api/chat] models.list() failed:', err?.status, err?.message || err);
@@ -116,11 +120,33 @@ async function discoverActiveModels(ai) {
   }
 
   found.sort((a, b) => scoreDiscoveredModel(b) - scoreDiscoveredModel(a));
-  return found.slice(0, 4);
+  return found.slice(0, 3);
+}
+
+function extractChunkText(chunk) {
+  try {
+    if (typeof chunk?.text === 'string' && chunk.text.length > 0) {
+      return chunk.text;
+    }
+  } catch {
+    // fallback to manual parts scan
+  }
+  const parts = chunk?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  let out = '';
+  for (const p of parts) {
+    if (typeof p?.text === 'string' && !p.thought) {
+      out += p.text;
+    }
+  }
+  return out;
 }
 
 async function tryModelStream({ ai, model, contents, systemInstruction, res }) {
   let emittedAny = false;
+  let lastFinishReason = '';
+  let blockReason = '';
+
   try {
     const stream = await ai.models.generateContentStream({
       model,
@@ -132,15 +158,51 @@ async function tryModelStream({ ai, model, contents, systemInstruction, res }) {
     });
 
     for await (const chunk of stream) {
-      const text = chunk?.text;
+      if (chunk?.promptFeedback?.blockReason) {
+        blockReason = chunk.promptFeedback.blockReason;
+      }
+      const fr = chunk?.candidates?.[0]?.finishReason;
+      if (fr) lastFinishReason = fr;
+
+      const text = extractChunkText(chunk);
       if (text) {
         emittedAny = true;
-        writeSse(res, { text, mode: 'gemini' });
+        writeSse(res, { text, mode: 'gemini', model });
       }
     }
 
-    cachedWorkingModel = model;
-    return { ok: true };
+    if (emittedAny) {
+      cachedWorkingModel = model;
+      return { ok: true, model };
+    }
+
+    // Respaldo no-streaming si el stream terminó sin chunks de texto
+    const single = await ai.models.generateContent({
+      model,
+      contents,
+      config: {
+        systemInstruction,
+        temperature: 0.2
+      }
+    });
+    const singleText = extractChunkText(single);
+    if (singleText) {
+      writeSse(res, { text: singleText, mode: 'gemini', model });
+      cachedWorkingModel = model;
+      return { ok: true, model };
+    }
+
+    const reason =
+      single?.promptFeedback?.blockReason ||
+      single?.candidates?.[0]?.finishReason ||
+      blockReason ||
+      lastFinishReason ||
+      'sin contenido';
+    const emptyErr = new Error(`Respuesta vacía desde ${model} (${reason})`);
+    emptyErr.code = 'EMPTY_RESPONSE';
+    emptyErr.model = model;
+    emptyErr.reason = reason;
+    return { ok: false, err: emptyErr, retryable: true };
   } catch (err) {
     const { status, apiStatus } = extractErrorInfo(err);
     const retryable =
@@ -152,38 +214,28 @@ async function tryModelStream({ ai, model, contents, systemInstruction, res }) {
 }
 
 async function streamWithFallback({ ai, primaryModel, contents, systemInstruction, res }) {
-  const staticCandidates = Array.from(
-    new Set(
-      [
-        cachedWorkingModel,
-        primaryModel,
-        'gemini-flash-latest',
-        'gemini-3.6-flash',
-        'gemini-3-flash-preview',
-        'gemini-flash-lite-latest',
-        'gemini-2.5-flash'
-      ].filter(Boolean)
-    )
+  const initialCandidates = Array.from(
+    new Set([cachedWorkingModel, primaryModel, 'gemini-flash-latest'].filter(Boolean))
   );
 
   const tried = new Set();
   let lastErr;
 
-  for (const model of staticCandidates) {
+  for (const model of initialCandidates) {
     tried.add(model);
     const result = await tryModelStream({ ai, model, contents, systemInstruction, res });
-    if (result.ok) return;
+    if (result.ok) return result.model;
     lastErr = result.err;
     if (!result.retryable) throw result.err;
   }
 
-  // Si todos los alias/IDs estáticos dieron 404/503, consultamos los modelos habilitados para esta API key
+  // Consultar una sola vez los modelos habilitados para esta API key
   const discovered = await discoverActiveModels(ai);
   for (const model of discovered) {
     if (tried.has(model)) continue;
     tried.add(model);
     const result = await tryModelStream({ ai, model, contents, systemInstruction, res });
-    if (result.ok) return;
+    if (result.ok) return result.model;
     lastErr = result.err;
     if (!result.retryable) throw result.err;
   }
@@ -234,7 +286,6 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
-  res.flushHeaders?.();
 
   if (!apiKey) {
     const fallback = buildLocalFallbackAnswer(message);
@@ -248,9 +299,9 @@ export default async function handler(req, res) {
     const ai = new GoogleGenAI({ apiKey });
     const contents = [...history, { role: 'user', parts: [{ text: message }] }];
 
-    await streamWithFallback({ ai, primaryModel, contents, systemInstruction, res });
+    const usedModel = await streamWithFallback({ ai, primaryModel, contents, systemInstruction, res });
 
-    writeSse(res, { done: true, mode: 'gemini' });
+    writeSse(res, { done: true, mode: 'gemini', model: usedModel });
     res.end();
   } catch (err) {
     console.error('[api/chat] Final Gemini error:', err?.status, err?.code, err?.message || err);
