@@ -320,6 +320,17 @@ export const QUICK_CARDS = {
           meta: 'Confirmación oficial escrita sobre exención de fiebre amarilla.',
           tel: '+56222284141',
           copyValue: '+56 2 2228 4141'
+        },
+        {
+          badge: 'Roaming · Celulares',
+          title: 'Soporte Entel Roaming',
+          route: 'Extranjero: +56 2 2927 4025 · Desde Chile: *101',
+          time: 'WhatsApp (Chile y extranjero): +56 9 3407 2243',
+          meta: 'Soporte oficial de Entel para líneas de Francisco y María Pía.',
+          tel: '+56229274025',
+          copyValue: '+56934072243',
+          linkUrl: 'https://wa.me/56934072243',
+          linkLabel: 'Abrir WhatsApp Entel'
         }
       ]
     }

@@ -162,6 +162,10 @@ Tipo: **e-Tourist Visa (30 días, entradas múltiples)** · Arancel pagado: USD 
   * **Entel Bolsas Roaming 5 GB c/u (30 días):** \$69.980 CLP total.
   * **Holafly Plan Light 25 GB c/u:** ~\$101.400 CLP total.
 * **Opción elegida / instrucciones activación:** `[Completar cuando contraten la opción definitiva]`
+* **Contactos de soporte Entel Roaming:**
+  * **Desde Chile:** **`*101`**
+  * **Desde el extranjero:** **`+56 2 2927 4025`** (`+56229274025`)
+  * **WhatsApp Entel (desde Chile y el extranjero):** **`+56 9 3407 2243`** (`+56934072243`)
 
 ## 8. Plan de Trabajo Remoto (Thomson Reuters — Francisco)
 
