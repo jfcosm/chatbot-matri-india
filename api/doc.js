@@ -98,10 +98,12 @@ export default async function handler(req, res) {
 
   try {
     const data = fs.readFileSync(filePath);
+    const forceDownload = url.searchParams.get('download') === '1';
+    const disposition = forceDownload ? 'attachment' : 'inline';
     res.statusCode = 200;
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('Content-Disposition', `inline; filename="${safeName.replace(/"/g, '')}"`);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeName.replace(/"/g, '')}"`);
     res.end(data);
   } catch {
     return sendJson(res, 500, { error: 'No se pudo leer el documento.' });

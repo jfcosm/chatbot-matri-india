@@ -1,6 +1,7 @@
 import { preloadSanitizer, renderSafeMarkdown } from './sanitize.js';
 import { computeNextMilestone, extractChatActions } from './smart-actions.js';
 import { answerOffline } from './offline-bot.js';
+import { createDocumentViewer } from './doc-viewer.js';
 import {
   createVoiceRecorder,
   formatDuration,
@@ -237,6 +238,35 @@ const displayDialogLabel = document.getElementById('display-dialog-label');
 const displayDialogValue = document.getElementById('display-dialog-value');
 const displayDialogSub = document.getElementById('display-dialog-sub');
 const displayCopyBtn = document.getElementById('display-copy-btn');
+
+const docViewerDialog = document.getElementById('doc-viewer-dialog');
+const docViewerBackBtn = document.getElementById('doc-viewer-back-btn');
+const docViewerTitle = document.getElementById('doc-viewer-title');
+const docViewerMeta = document.getElementById('doc-viewer-meta');
+const docViewerBody = document.getElementById('doc-viewer-body');
+const docViewerDownload = document.getElementById('doc-viewer-download');
+const docZoomOutBtn = document.getElementById('doc-zoom-out');
+const docZoomInBtn = document.getElementById('doc-zoom-in');
+const docZoomLabel = document.getElementById('doc-zoom-label');
+
+const docViewer = createDocumentViewer({
+  dialogEl: docViewerDialog,
+  titleEl: docViewerTitle,
+  metaEl: docViewerMeta,
+  bodyEl: docViewerBody,
+  downloadLinkEl: docViewerDownload,
+  zoomOutBtn: docZoomOutBtn,
+  zoomInBtn: docZoomInBtn,
+  zoomLabelEl: docZoomLabel,
+  onUnauthorized: () => {
+    showToast('Sesión expirada. Ingresa el PIN nuevamente.');
+    showLockScreen();
+  }
+});
+
+docViewerBackBtn.addEventListener('click', () => {
+  docViewerDialog.close();
+});
 
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
@@ -764,7 +794,19 @@ function renderGuideSection(sectionId) {
     } else if (sectionId === 'utilidades') {
       renderUtilitiesTab(guideBody);
     } else if (sectionId === 'documentos') {
-      renderDocumentsTab(guideBody, state.quickCards?.documents || [], state.isOffline);
+      renderDocumentsTab(
+        guideBody,
+        state.quickCards?.documents || [],
+        state.isOffline,
+        (doc) => {
+          if (!navigator.onLine) {
+            showToast('Necesitas conexión para cargar este documento.');
+            return;
+          }
+          guideDialog.close();
+          docViewer.open(doc);
+        }
+      );
     } else if (sectionId === 'pendientes') {
       renderPendingTab(guideBody, state.quickCards?.pendientes || []);
     }
@@ -1422,6 +1464,7 @@ function registerServiceWorker() {
 async function init() {
   setupDialogClosedByFallback(guideDialog);
   setupDialogClosedByFallback(displayDialog);
+  setupDialogClosedByFallback(docViewerDialog);
   registerServiceWorker();
   syncOfflineUI();
 

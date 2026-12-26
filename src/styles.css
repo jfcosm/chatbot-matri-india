@@ -1927,6 +1927,218 @@ dialog::backdrop {
   width: 100%;
 }
 
+/* ==================== NATIVE <dialog> VISOR DE DOCUMENTOS (iOS PWA SAFE) ==================== */
+.doc-viewer-dialog {
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+}
+
+.doc-viewer-dialog[open] {
+  display: flex;
+}
+
+.doc-viewer-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.doc-viewer-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: max(0.55rem, env(safe-area-inset-top)) 0.75rem 0.55rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0 0.85rem 0 0.55rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.doc-back-btn:hover {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+.doc-viewer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.doc-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.15rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.doc-zoom-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+.doc-zoom-btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+}
+
+.doc-zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.doc-zoom-label {
+  display: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 2.3rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 410px) {
+  .doc-zoom-label {
+    display: inline;
+  }
+}
+
+.doc-download-btn {
+  min-height: 40px;
+}
+
+.doc-viewer-subbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-viewer-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.doc-viewer-meta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.doc-viewer-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.85rem 0.75rem max(1.25rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.doc-viewer-loading {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.doc-page-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+.doc-page-canvas {
+  display: block;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  background: #ffffff;
+}
+
+.doc-page-caption {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.doc-viewer-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.doc-viewer-pre {
+  width: min(100%, 48rem);
+  margin: 0;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  font-size: 0.88rem;
+}
+
+.doc-viewer-error {
+  margin: auto;
+  max-width: 24rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
 /* Toast */
 .toast {
   position: fixed;

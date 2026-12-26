@@ -327,14 +327,14 @@ export function renderUtilitiesTab(container) {
   container.appendChild(convCard);
 }
 
-export function renderDocumentsTab(container, documents = [], isOffline = false) {
+export function renderDocumentsTab(container, documents = [], isOffline = false, onOpenDoc = null) {
   container.replaceChildren();
 
   const note = document.createElement('div');
   note.className = 'guide-alert';
   note.textContent = isOffline
-    ? '⚠️ Estás sin conexión. Los archivos PDF/imágenes privados requieren internet para descargarse.'
-    : '🔒 Todos los archivos de esta sección están protegidos detrás del PIN de 6 dígitos (/api/doc).';
+    ? '⚠️ Estás sin conexión. Los archivos PDF/imágenes privados requieren internet para cargarse.'
+    : '🔒 Todos los archivos de esta sección se abren dentro de la app (con botón "Volver al chat") y están protegidos detrás del PIN.';
   container.appendChild(note);
 
   if (!Array.isArray(documents) || documents.length === 0) {
@@ -370,13 +370,19 @@ export function renderDocumentsTab(container, documents = [], isOffline = false)
     const actions = document.createElement('div');
     actions.className = 'guide-item-actions';
 
-    const openLink = document.createElement('a');
-    openLink.className = 'mini-action-btn';
-    openLink.href = doc.url;
-    openLink.target = '_blank';
-    openLink.rel = 'noopener noreferrer';
-    openLink.textContent = 'Abrir documento';
-    actions.appendChild(openLink);
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'mini-action-btn';
+    openBtn.textContent = 'Ver documento';
+    openBtn.addEventListener('click', () => onOpenDoc?.(doc));
+    actions.appendChild(openBtn);
+
+    const dlLink = document.createElement('a');
+    dlLink.className = 'mini-action-btn';
+    dlLink.href = `${doc.url}&download=1`;
+    dlLink.setAttribute('download', doc.name);
+    dlLink.textContent = 'Descargar';
+    actions.appendChild(dlLink);
 
     card.append(badge, title, actions);
     container.appendChild(card);
