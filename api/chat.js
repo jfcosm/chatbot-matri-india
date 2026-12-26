@@ -12,6 +12,39 @@ const WEATHER_QUERY_RE =
 
 const MAX_MESSAGE_LEN = 1500;
 const MAX_HISTORY_TURNS = 12;
+const MAX_AUDIO_BASE64_LEN = 1.35 * 1024 * 1024; // ~1 MB de audio crudo
+const ALLOWED_AUDIO_MIMES = new Set([
+  'audio/webm',
+  'audio/mp4',
+  'audio/mpeg',
+  'audio/ogg',
+  'audio/wav',
+  'audio/aac',
+  'audio/x-m4a',
+  'audio/m4a'
+]);
+
+function normalizeAudioPayload(rawAudio) {
+  if (!rawAudio || typeof rawAudio !== 'object') return null;
+  const rawData = typeof rawAudio.data === 'string' ? rawAudio.data.trim() : '';
+  if (!rawData) return null;
+  if (rawData.length > MAX_AUDIO_BASE64_LEN) {
+    const err = new Error('AUDIO_TOO_LARGE');
+    err.code = 'AUDIO_TOO_LARGE';
+    throw err;
+  }
+  const baseMime = String(rawAudio.mimeType || 'audio/mp4')
+    .split(';')[0]
+    .trim()
+    .toLowerCase();
+  const mimeType = baseMime === 'audio/m4a' || baseMime === 'audio/x-m4a' ? 'audio/mp4' : baseMime;
+  if (!ALLOWED_AUDIO_MIMES.has(baseMime)) {
+    const err = new Error('UNSUPPORTED_AUDIO');
+    err.code = 'UNSUPPORTED_AUDIO';
+    throw err;
+  }
+  return { data: rawData, mimeType };
+}
 
 let cachedWorkingModel = null;
 
@@ -246,9 +279,21 @@ export default async function handler(req, res) {
     return sendJson(res, status, { error: 'Mensaje inválido o demasiado largo.' });
   }
 
+  let audio = null;
+  try {
+    audio = normalizeAudioPayload(body?.audio);
+  } catch (err) {
+    if (err?.code === 'AUDIO_TOO_LARGE') {
+      return sendJson(res, 413, {
+        error: 'La nota de voz es demasiado larga (máximo ~45 segundos).'
+      });
+    }
+    return sendJson(res, 400, { error: 'Formato de audio no compatible.' });
+  }
+
   const message = typeof body?.message === 'string' ? body.message.trim() : '';
-  if (!message) {
-    return sendJson(res, 400, { error: 'Escribe una consulta sobre el viaje.' });
+  if (!message && !audio) {
+    return sendJson(res, 400, { error: 'Escribe una consulta o envía una nota de voz.' });
   }
   if (message.length > MAX_MESSAGE_LEN) {
     return sendJson(res, 400, {
@@ -265,6 +310,11 @@ export default async function handler(req, res) {
   const primaryModel = (process.env.GEMINI_MODEL || 'gemini-flash-lite-latest').trim();
 
   if (!apiKey) {
+    if (audio) {
+      return sendJson(res, 200, {
+        error: 'Las notas de voz requieren GEMINI_API_KEY configurada en el servidor.'
+      });
+    }
     const fallback = buildLocalFallbackAnswer(message);
     return sendJson(res, 200, {
       text: fallback,
@@ -275,7 +325,7 @@ export default async function handler(req, res) {
 
   try {
     let systemInstruction = buildSystemInstruction(traveler);
-    if (WEATHER_QUERY_RE.test(message)) {
+    if (audio || WEATHER_QUERY_RE.test(message)) {
       try {
         const snapshot = await getLiveWeatherSnapshot(false);
         systemInstruction += formatLiveWeatherForPrompt(snapshot);
@@ -284,7 +334,23 @@ export default async function handler(req, res) {
       }
     }
     const ai = new GoogleGenAI({ apiKey });
-    const contents = [...history, { role: 'user', parts: [{ text: message }] }];
+    const userParts = audio
+      ? [
+          {
+            inlineData: {
+              mimeType: audio.mimeType,
+              data: audio.data
+            }
+          },
+          {
+            text:
+              message ||
+              'Escucha esta nota de voz del viajero y responde su consulta en español de Chile usando el Documento Maestro del Viaje (y los datos meteorológicos en vivo si pregunta por clima/ropa). Si el audio no se entiende o está en silencio, pídele amablemente que repita.'
+          }
+        ]
+      : [{ text: message }];
+
+    const contents = [...history, { role: 'user', parts: userParts }];
 
     const result = await generateWithFallback({ ai, primaryModel, contents, systemInstruction });
     return sendJson(res, 200, {
@@ -297,8 +363,14 @@ export default async function handler(req, res) {
     const info = extractErrorInfo(err);
     console.error('[api/chat] Final Gemini error:', info.status, info.apiStatus, info.code, info.detail);
 
-    // Si todos los modelos de Gemini devolvieron 429 (cuota/límite), responder igual desde el Documento Maestro
+    // Si todos los modelos de Gemini devolvieron 429 (cuota/límite)
     if (info.status === 429 || info.apiStatus === 'RESOURCE_EXHAUSTED') {
+      if (audio && !message) {
+        return sendJson(res, 200, {
+          error:
+            'Gemini alcanzó el límite temporal de cuota para procesar audio (HTTP 429). Intenta de nuevo en unos segundos o escribe tu consulta.'
+        });
+      }
       const zeroQuota = /limit:\s*0/i.test(info.detail);
       const banner = zeroQuota
         ? '> **Respuesta desde el Documento Maestro** *(Tu proyecto de Google AI Studio devolvió cuota `limit: 0` para Gemini — revisa tus límites en [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit)).*\n\n'

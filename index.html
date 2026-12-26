@@ -247,6 +247,19 @@
               required
             ></textarea>
           </div>
+          <button
+            id="mic-btn"
+            type="button"
+            class="mic-btn"
+            aria-label="Grabar nota de voz"
+            title="Preguntar con nota de voz"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
           <button id="send-btn" type="submit" class="send-btn" aria-label="Enviar consulta">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 19V5" />
@@ -254,6 +267,41 @@
             </svg>
           </button>
         </form>
+
+        <!-- Barra activa de grabación de nota de voz -->
+        <div id="recording-bar" class="recording-bar" role="status" aria-live="polite" hidden>
+          <button
+            id="rec-cancel-btn"
+            type="button"
+            class="rec-cancel-btn"
+            aria-label="Cancelar grabación"
+            title="Cancelar"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+
+          <div class="rec-status">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span class="rec-label">Grabando…</span>
+            <span id="rec-timer" class="rec-timer">0:00</span>
+          </div>
+
+          <button
+            id="rec-send-btn"
+            type="button"
+            class="send-btn rec-send-btn"
+            aria-label="Detener y enviar nota de voz"
+            title="Enviar nota de voz"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5" />
+              <path d="m5 12 7-7 7 7" />
+            </svg>
+          </button>
+        </div>
       </footer>
     </div>
 

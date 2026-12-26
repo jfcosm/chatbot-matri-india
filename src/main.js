@@ -2,6 +2,14 @@ import { preloadSanitizer, renderSafeMarkdown } from './sanitize.js';
 import { computeNextMilestone, extractChatActions } from './smart-actions.js';
 import { answerOffline } from './offline-bot.js';
 import {
+  createVoiceRecorder,
+  formatDuration,
+  isSpeechSynthesisSupported,
+  isVoiceRecordingSupported,
+  stopSpeaking,
+  toggleSpeakMessage
+} from './voice.js';
+import {
   clearCachedWeather,
   loadCachedWeather,
   prefetchWeather,
@@ -207,7 +215,12 @@ const messagesList = document.getElementById('messages-list');
 
 const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
+const micBtn = document.getElementById('mic-btn');
 const sendBtn = document.getElementById('send-btn');
+const recordingBar = document.getElementById('recording-bar');
+const recCancelBtn = document.getElementById('rec-cancel-btn');
+const recTimerEl = document.getElementById('rec-timer');
+const recSendBtn = document.getElementById('rec-send-btn');
 
 const openGuideBtn = document.getElementById('open-guide-btn');
 const newChatBtn = document.getElementById('new-chat-btn');
@@ -1008,6 +1021,16 @@ function createAssistantMessageShell({ offline = false } = {}) {
   actions.className = 'msg-actions';
   actions.hidden = true;
 
+  let speakBtn = null;
+  if (isSpeechSynthesisSupported()) {
+    speakBtn = document.createElement('button');
+    speakBtn.type = 'button';
+    speakBtn.className = 'msg-copy-btn msg-speak-btn';
+    speakBtn.setAttribute('aria-pressed', 'false');
+    speakBtn.textContent = '🔊 Escuchar';
+    actions.appendChild(speakBtn);
+  }
+
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.className = 'msg-copy-btn';
@@ -1019,7 +1042,7 @@ function createAssistantMessageShell({ offline = false } = {}) {
   messagesList.appendChild(row);
   scrollToBottom(true);
 
-  return { row, meta, content, actions, copyBtn };
+  return { row, meta, content, actions, copyBtn, speakBtn };
 }
 
 async function appendRestoredAssistantMessage(text, suggestions = [], offline = false) {
@@ -1027,24 +1050,26 @@ async function appendRestoredAssistantMessage(text, suggestions = [], offline = 
   await renderSafeMarkdown(shell.content, text);
   renderSmartActionPills(shell.content, text);
   shell.actions.hidden = false;
+  shell.speakBtn?.addEventListener('click', () => toggleSpeakMessage(text, shell.speakBtn));
   shell.copyBtn.addEventListener('click', () => copyText(text, 'Respuesta copiada'));
   if (suggestions?.length) {
     renderFollowUpChips(shell.row, suggestions);
   }
 }
 
-async function finishAssistantReply(shell, message, text, suggestions = [], { offline = false } = {}) {
+async function finishAssistantReply(shell, userLabelForHistory, text, suggestions = [], { offline = false } = {}) {
   if (offline) {
     shell.meta.textContent = 'Asistente del Viaje · ⚡ Offline';
   }
   await renderSafeMarkdown(shell.content, text);
   renderSmartActionPills(shell.content, text);
   shell.actions.hidden = false;
+  shell.speakBtn?.addEventListener('click', () => toggleSpeakMessage(text, shell.speakBtn));
   shell.copyBtn.addEventListener('click', () => copyText(text, 'Respuesta copiada'));
   renderFollowUpChips(shell.row, suggestions);
 
   state.history.push(
-    { role: 'user', text: message },
+    { role: 'user', text: userLabelForHistory },
     { role: 'model', text }
   );
   if (state.history.length > 16) {
@@ -1052,7 +1077,7 @@ async function finishAssistantReply(shell, message, text, suggestions = [], { of
   }
 
   state.messages.push(
-    { role: 'user', text: message },
+    { role: 'user', text: userLabelForHistory },
     { role: 'model', text, suggestions, offline }
   );
   saveMessages(state.traveler, state.messages);
@@ -1072,6 +1097,8 @@ async function sendQuestion(rawText) {
 
   state.isStreaming = true;
   sendBtn.disabled = true;
+  if (micBtn) micBtn.disabled = true;
+  stopSpeaking();
   resetTextarea();
   clearAllFollowUpBars();
 
@@ -1093,6 +1120,7 @@ async function sendQuestion(rawText) {
     } finally {
       state.isStreaming = false;
       sendBtn.disabled = false;
+      if (micBtn) micBtn.disabled = false;
       chatInput.focus();
     }
     return;
@@ -1173,9 +1201,148 @@ async function sendQuestion(rawText) {
   } finally {
     state.isStreaming = false;
     sendBtn.disabled = false;
+    if (micBtn) micBtn.disabled = false;
     chatInput.focus();
   }
 }
+
+/* ==================== NOTA DE VOZ DIRECTA A GEMINI ==================== */
+function setRecordingUI(active) {
+  chatForm.hidden = active;
+  recordingBar.hidden = !active;
+  if (!active) {
+    recTimerEl.textContent = '0:00';
+  }
+}
+
+const voiceRecorder = createVoiceRecorder({
+  onTick: (sec) => {
+    recTimerEl.textContent = formatDuration(sec);
+  },
+  onMaxDuration: () => {
+    showToast('Límite de 45 s alcanzado · Enviando nota de voz');
+    finishAndSendVoiceNote();
+  }
+});
+
+async function sendVoiceNote(audioPayload) {
+  if (!audioPayload || state.isStreaming) return;
+
+  const userLabel = `🎤 Nota de voz (${formatDuration(audioPayload.durationSec)})`;
+  state.isStreaming = true;
+  sendBtn.disabled = true;
+  if (micBtn) micBtn.disabled = true;
+  clearAllFollowUpBars();
+
+  appendUserMessage(userLabel);
+  const shell = createAssistantMessageShell({ offline: false });
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 28000);
+    let res;
+    try {
+      res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          audio: {
+            data: audioPayload.data,
+            mimeType: audioPayload.mimeType
+          },
+          traveler: state.traveler,
+          history: state.history
+        })
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    if (res.status === 401) {
+      shell.row.remove();
+      showToast('Sesión expirada. Ingresa el PIN nuevamente.');
+      showLockScreen();
+      return;
+    }
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(data?.error || `Error del servidor (HTTP ${res.status}). Intenta de nuevo.`);
+    }
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    const accumulated = typeof data?.text === 'string' ? data.text.trim() : '';
+    if (!accumulated) {
+      throw new Error('No recibí respuesta para la nota de voz. Intenta grabar de nuevo.');
+    }
+
+    const suggestions = Array.isArray(data?.suggestions) ? data.suggestions : [];
+    await finishAssistantReply(shell, userLabel, accumulated, suggestions, { offline: false });
+  } catch (err) {
+    shell.row.classList.add('is-error');
+    const rawMsg = err?.message || '';
+    shell.content.textContent =
+      err?.name === 'AbortError' || rawMsg === 'Load failed' || rawMsg === 'Failed to fetch'
+        ? 'No se pudo enviar la nota de voz por falta de señal. Escribe tu consulta para usar el modo offline.'
+        : rawMsg || 'Error al procesar la nota de voz.';
+    scrollToBottom(true);
+  } finally {
+    state.isStreaming = false;
+    sendBtn.disabled = false;
+    if (micBtn) micBtn.disabled = false;
+  }
+}
+
+async function finishAndSendVoiceNote() {
+  if (!voiceRecorder.active) return;
+  recSendBtn.disabled = true;
+  try {
+    const payload = await voiceRecorder.stopAndCollect();
+    setRecordingUI(false);
+    if (!payload) {
+      showToast('Audio muy corto. Intenta grabar de nuevo.');
+      return;
+    }
+    await sendVoiceNote(payload);
+  } catch (err) {
+    setRecordingUI(false);
+    showToast(err?.message || 'No se pudo procesar el audio.');
+  } finally {
+    recSendBtn.disabled = false;
+  }
+}
+
+if (!isVoiceRecordingSupported() && micBtn) {
+  micBtn.hidden = true;
+}
+
+micBtn?.addEventListener('click', async () => {
+  if (state.isStreaming || voiceRecorder.active) return;
+  if (isUsingOfflineMode()) {
+    showToast('Las notas de voz requieren internet · Escribe tu consulta en modo offline');
+    return;
+  }
+  try {
+    await voiceRecorder.start();
+    setRecordingUI(true);
+  } catch (err) {
+    setRecordingUI(false);
+    showToast(err?.message || 'No se pudo iniciar la grabación.');
+  }
+});
+
+recCancelBtn?.addEventListener('click', () => {
+  voiceRecorder.cancel();
+  setRecordingUI(false);
+  showToast('Grabación cancelada');
+});
+
+recSendBtn?.addEventListener('click', () => {
+  finishAndSendVoiceNote();
+});
 
 // Fallback para auto-resize del textarea si field-sizing no es soportado
 if (!CSS.supports('field-sizing', 'content')) {
@@ -1202,6 +1369,11 @@ chatForm.addEventListener('submit', (event) => {
 
 newChatBtn.addEventListener('click', () => {
   if (state.isStreaming) return;
+  stopSpeaking();
+  if (voiceRecorder.active) {
+    voiceRecorder.cancel();
+    setRecordingUI(false);
+  }
   state.history = [];
   state.messages = [];
   clearSavedMessages(state.traveler);
@@ -1211,6 +1383,11 @@ newChatBtn.addEventListener('click', () => {
 });
 
 logoutBtn.addEventListener('click', async () => {
+  stopSpeaking();
+  if (voiceRecorder.active) {
+    voiceRecorder.cancel();
+    setRecordingUI(false);
+  }
   try {
     await fetch('/api/logout', { method: 'POST' });
   } catch {
@@ -1223,6 +1400,14 @@ logoutBtn.addEventListener('click', async () => {
   state.messages = [];
   messagesList.replaceChildren();
   showLockScreen();
+});
+
+window.addEventListener('pagehide', () => {
+  stopSpeaking();
+  if (voiceRecorder.active) {
+    voiceRecorder.cancel();
+    setRecordingUI(false);
+  }
 });
 
 /* ==================== SERVICE WORKER + BOOTSTRAP ==================== */

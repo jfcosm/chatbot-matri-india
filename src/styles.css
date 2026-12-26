@@ -891,6 +891,11 @@ button {
   color: var(--text);
 }
 
+.msg-speak-btn.is-speaking {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 /* Typing indicator */
 .typing-dots {
   display: inline-flex;
@@ -998,6 +1003,88 @@ button {
   }
 }
 
+.mic-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  display: inline-grid;
+  place-items: center;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 100ms ease;
+}
+
+.mic-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mic-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.mic-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.recording-bar {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 1.5rem;
+  border: 1.5px solid var(--danger);
+  background: var(--danger-bg);
+}
+
+.rec-cancel-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--surface);
+  color: var(--danger);
+  display: inline-grid;
+  place-items: center;
+}
+
+.rec-status {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: recPulse 1s ease-in-out infinite;
+}
+
+@keyframes recPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+.rec-timer {
+  font-variant-numeric: tabular-nums;
+}
+
 .send-btn {
   flex: 0 0 auto;
   width: 44px;
@@ -1025,7 +1112,9 @@ button {
 }
 
 @media (pointer: coarse) {
-  .send-btn {
+  .send-btn,
+  .mic-btn,
+  .rec-cancel-btn {
     min-height: 48px;
     width: 48px;
   }

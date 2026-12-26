@@ -199,7 +199,7 @@ export async function readJsonBody(req) {
   }
   return new Promise((resolve, reject) => {
     let raw = '';
-    const MAX_BYTES = 64 * 1024;
+    const MAX_BYTES = 1.5 * 1024 * 1024; // 1.5 MB para soportar notas de voz breves en base64
     req.on('data', (chunk) => {
       raw += chunk;
       if (raw.length > MAX_BYTES) {
