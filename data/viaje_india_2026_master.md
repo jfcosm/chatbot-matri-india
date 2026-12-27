@@ -98,10 +98,16 @@ Base de conocimiento integral del viaje familiar y de amigos para compartir con 
 * **Pago y cancelación:** Cargo programado de **846.444 CLP** el 24 de diciembre de 2026; cancelación gratuita hasta el **1 de enero de 2027 a las 16:00**.
 * **Reglas de la casa:** No se permiten mascotas ni fumar. Por ley italiana es obligatorio registrar los pasaportes de todos los huéspedes ante la policía local al hacer check-in.
 
+### Estambul, Turquía (31 de diciembre de 2026 al 4 de enero de 2027) — Airbnb (enlace confirmado, falta código/dirección)
+
+* **Propiedad:** **Apartamento de 2 dormitorios en Sultanahmet (75 m², 1ª planta)** — 2 habitaciones, 5 camas, 1 baño ([Ver propiedad en Airbnb](https://www.airbnb.cl/rooms/1029771)).
+* **Zona:** **Sultanahmet** (casco histórico, **lado europeo**).
+  * *Traslados aeropuertos:* El 31 dic aterrizan en **Sabiha Gökçen (`SAW`, lado asiático)** a las 18:20 → cruzar hacia Sultanahmet (lado europeo). El 4 ene salen desde **Istanbul Airport (`IST`, lado europeo)** a las 14:05.
+* **Datos pendientes de esta reserva:** `[Completar: código de confirmación Airbnb / dirección exacta de calle / teléfono anfitrión / check-in y check-out]`.
+
 ### Alojamientos pendientes de agregar al repositorio
 
 * **Barcelona (noche del 30 al 31 de diciembre de 2026):** `[Completar: Nombre hotel / dirección / código de reserva / check-in]`
-* **Estambul (noches del 31 de diciembre de 2026 al 4 de enero de 2027):** `[Completar: Nombre hotel / dirección / código de reserva / check-in]`
 * **Barcelona vuelta (noche del 19 al 20 de enero de 2027):** `[Completar: Nombre hotel / dirección / código de reserva / check-in]`
 
 ## 5. Agenda del Matrimonio (Manny & Blue — 7 al 10 de enero de 2027)
@@ -251,7 +257,7 @@ El viaje cruza **dos climas muy distintos**: invierno mediterráneo/húmedo en E
 
 Solo quedan estos 4 puntos por completar:
 
-1. **Hoteles de Barcelona** (30–31 dic y 19–20 ene) y **Estambul** (31 dic–4 ene): nombre, dirección, código de reserva y horarios de check-in/out.
+1. **Hoteles de Barcelona** (30–31 dic y 19–20 ene: nombre, dirección, reserva) y **datos exactos del Airbnb de Estambul** (31 dic–4 ene en Sultanahmet: ya tenemos el enlace `airbnb.cl/rooms/1029771`, falta código de confirmación, dirección exacta y horarios de check-in/out).
 2. **Seguro médico de viaje:** aseguradora, número de póliza y teléfono/WhatsApp de asistencia internacional 24/7.
 3. **PNR familiar de Pegasus (`PC1092`):** verificar el código de reserva propio de la familia (el capturado `2JEYCA` corresponde al ticket de Claudio) y confirmar que también muestre tarifa `BNDL` (20 kg).
 4. **Confirmación del lugar del Mehndi (7 ene), horarios finales del matrimonio** *(8 y 9 ene ya confirmados en Madhur Milan Party Plot)* y **e-Visas de Claudio y Rocío** si confirman viaje a India.

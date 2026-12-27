@@ -204,12 +204,21 @@ export const QUICK_CARDS = {
       id: 'alojamientos',
       title: 'Alojamientos',
       shortTitle: 'Hoteles',
-      subtitle: 'Ahmedabad + Airbnb Roma + pendientes',
-      prompt: '¿Qué alojamientos tenemos confirmados con sus direcciones y horarios, y cuáles faltan por completar?',
+      subtitle: 'Estambul, Ahmedabad, Roma + BCN',
+      prompt: '¿Qué alojamientos tenemos confirmados con sus direcciones, enlaces y horarios, y cuáles faltan por completar?',
       alerts: [
-        'Pendientes por agregar al documento: hoteles de Barcelona (30–31 dic y 19–20 ene) y Estambul (31 dic–4 ene).'
+        'Pendientes por agregar: hoteles de Barcelona (30–31 dic y 19–20 ene) y código/dirección exacta del Airbnb de Estambul (Sultanahmet).'
       ],
       items: [
+        {
+          badge: '31 dic al 4 ene · Airbnb Estambul',
+          title: 'Apartamento 2 dorm. en Sultanahmet (75 m², 1ª planta)',
+          route: 'Zona Sultanahmet (lado europeo) · 2 hab · 5 camas · 1 baño',
+          time: 'Llegada SAW 31 dic 18:20 (cruzar a lado europeo) · Salida IST 4 ene 14:05',
+          meta: 'Pendiente agregar código de confirmación, dirección exacta de calle, teléfono anfitrión y check-in/out.',
+          linkUrl: 'https://www.airbnb.cl/rooms/1029771',
+          linkLabel: 'Abrir en Airbnb'
+        },
         {
           badge: '5 al 15 ene · Confirmado',
           title: 'Prithvi Hotels — Ahmedabad, India',
@@ -473,7 +482,7 @@ export const QUICK_CARDS = {
       category: 'vuelos',
       badge: 'Vuelo 2 · Año Nuevo en Estambul',
       title: 'Pegasus PC1092 · BCN (T2C) → SAW',
-      subtitle: 'Despega 12:45 · Llega 18:20 a Sabiha Gökçen (SAW, lado asiático)',
+      subtitle: 'Despega 12:45 · Llega 18:20 a SAW (lado asiático) → Airbnb en Sultanahmet (lado europeo)',
       alert: 'Aterrizan en SAW (lado asiático), pero el 4 de enero despegan desde IST (lado europeo).',
       copyValue: '2JEYCA',
       displayLabel: 'PNR Pegasus PC1092 (Claudio)',
@@ -607,8 +616,8 @@ export const QUICK_CARDS = {
   ],
   pendientes: [
     {
-      title: 'Hoteles de Barcelona (30–31 dic y 19–20 ene) y Estambul (31 dic–4 ene)',
-      detail: 'Falta cargar nombre del hotel, dirección, código de reserva y horarios de check-in/out.'
+      title: 'Hoteles de Barcelona (30–31 dic y 19–20 ene) + datos exactos Airbnb Estambul',
+      detail: 'Falta hoteles de Barcelona completos; de Estambul (31 dic–4 ene) ya tenemos el enlace de Airbnb en Sultanahmet, falta código de reserva, dirección exacta y check-in/out.'
     },
     {
       title: 'Seguro médico de viaje',
@@ -675,7 +684,7 @@ export const QUICK_CARDS = {
     {
       id: 'estambul',
       pattern: '(estambul|istanbul|sabiha|\\bsaw\\b|\\bist\\b)',
-      excludePattern: '(hotel|alojamiento|dormir)',
+      excludePattern: '(hotel|alojamiento|dormir|airbnb|sultanahmet)',
       answer:
         '### Aeropuertos en Estambul (`SAW` vs. `IST`)\n\n' +
         '> ⚠️ **¡Ojo! Son dos aeropuertos distintos en lados opuestos de la ciudad.**\n\n' +
