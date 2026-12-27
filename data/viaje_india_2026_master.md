@@ -77,10 +77,12 @@ Base de conocimiento integral del viaje familiar y de amigos para compartir con 
 
 ## 4. Alojamientos Confirmados y Pendientes
 
-### Ahmedabad, India (5 al 15 de enero de 2027) — Confirmado por familia del novio
+### Ahmedabad, India (5 al 15 de enero de 2027) — Confirmado: Prithvi Hotels
 
-* **Anfitriones y carta oficial (16 dic 2026):** **Rajeshkumar Patel** (padre del novio) y **Chhayaben Patel** emitieron carta formal dirigida a *The Immigration and Visa Authorities, Government of India* invitando a **María Pía Rodríguez Rivera, José Francisco Carle Carrera, Helena Carle Rodríguez y Celeste Carle Rodríguez**, asumiendo **responsabilidad financiera completa** durante toda la estadía (viaje local, alojamiento, comidas, transporte local y gastos diarios). Todos los invitados del grupo se alojan en el **mismo hotel reservado y cubierto por la familia del novio**.
-* **Dirección del hotel:** **`LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India`** *(zona Maninagar / Kankaria: ~20–35 min en auto/Uber al recinto de la boda Madhur Milan Party Plot; sumar 20–30 min de margen en tarde/noche por tráfico)*.
+* **Hotel confirmado:** **Prithvi Hotels** ([Abrir ubicación exacta en Google Maps](https://maps.app.goo.gl/kqVyTUZezpvUAKQ78) · coordenadas `22.999458, 72.6070596`).
+* **Dirección exacta (usar para Uber, taxista y e-Arrival Card):** **`Prithvi Hotels, LG Hospital Rd, Opp. L.G. Ground (L.G. Hospital Corner), Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India`** *(zona Maninagar / Kankaria: ~20–35 min en auto/Uber al recinto de la boda Madhur Milan Party Plot; sumar 20–30 min de margen en tarde/noche por tráfico)*.
+* **Teléfonos de recepción Prithvi Hotels:** **`+91 89800 24295`** · **`+91 94265 04298`** · `+91 79 2547 1201` (`info@hotelprithvi.in`).
+* **Anfitriones y carta oficial (16 dic 2026):** **Rajeshkumar Patel** (padre del novio, **`+91 70487 89150`**) y **Chhayaben Patel** emitieron carta formal dirigida a *The Immigration and Visa Authorities, Government of India* invitando a **María Pía Rodríguez Rivera, José Francisco Carle Carrera, Helena Carle Rodríguez y Celeste Carle Rodríguez**, asumiendo **responsabilidad financiera completa** durante toda la estadía (viaje local, alojamiento, comidas, transporte local y gastos diarios). Todos los invitados del grupo se alojan en **Prithvi Hotels**, reservado y cubierto por la familia del novio.
 * **Teléfono de contacto local:** Rajeshkumar Patel **`+91 70487 89150`**.
 * **Nota de fechas:** Las cartas de invitación emitidas para migración (16 dic para la familia y 19 dic para Rocío y Claudio) indican un período base de 2 al 13 de enero de 2027 con flexibilidad explícita para fechas adicionales según vuelos; confirmar con Manny el check-in de madrugada del **5 de enero (llegada 04:20)** y el check-out de madrugada del **15 de enero (vuelo 05:00)**.
 
@@ -139,7 +141,7 @@ Tipo: **e-Tourist Visa (30 días, entradas múltiples)** · Arancel pagado: USD 
 * **e-Arrival Card (OBLIGATORIA — trámite distinto a la e-Visa):**
   * Además de la e-Visa, India exige completar la **e-Arrival Card gratuita** dentro de las **72 horas anteriores a la llegada** (es decir, entre el **2 y el 4 de enero de 2027**, antes de abordar Air Arabia en Estambul).
   * Portal oficial: [indianvisaonline.gov.in/earrival/](https://indianvisaonline.gov.in/earrival/).
-  * Cada viajero debe completarla personalmente y guardar el comprobante offline. Pide pasaporte, nacionalidad, fecha de llegada, propósito del viaje, **historial real de países visitados/escalas** (incluir España/Turquía) y **dirección del primer alojamiento en India** (`LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India` — **no** poner la dirección del salón de la boda).
+  * Cada viajero debe completarla personalmente y guardar el comprobante offline. Pide pasaporte, nacionalidad, fecha de llegada, propósito del viaje, **historial real de países visitados/escalas** (incluir España/Turquía) y **dirección del primer alojamiento en India** (`Prithvi Hotels, LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India` — **no** poner la dirección del salón de la boda).
 * **Reglas obligatorias al llegar a India:**
   * Llevar **copia impresa de la ETA** + **comprobante de e-Arrival Card** + **pasaporte original** (mínimo 6 meses de vigencia y 2 páginas libres) + **pasaje de salida** + copia de la **Carta de Invitación y Alojamiento** de Rajeshkumar Patel + **seguro médico offline**.
   * Al llegar al aeropuerto de Ahmedabad (`AMD`), se capturan datos biométricos en inmigración (existen quioscos biométricos automáticos disponibles).

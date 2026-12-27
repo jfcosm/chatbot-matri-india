@@ -212,14 +212,16 @@ export const QUICK_CARDS = {
       items: [
         {
           badge: '5 al 15 ene · Confirmado',
-          title: 'Ahmedabad, India (Familia del novio)',
-          route: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008',
+          title: 'Prithvi Hotels — Ahmedabad, India',
+          route: 'LG Hospital Rd, Opp. L.G. Ground (L.G. Hospital Corner), Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
           time: 'Confirmar check-in madrugada 5 ene (04:20) y check-out 15 ene (vuelo 05:00)',
-          meta: 'Cubierto por Rajeshkumar y Chhayaben Patel (hotel, comidas y traslados locales).',
-          copyValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
-          displayLabel: 'Dirección Hotel Ahmedabad (mostrar al taxista)',
-          displayValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
-          displaySub: 'Contacto local: Rajeshkumar Patel +91 70487 89150'
+          meta: 'Recepción: +91 89800 24295 · Cubierto por Rajeshkumar y Chhayaben Patel (+91 70487 89150).',
+          copyValue: 'Prithvi Hotels, LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+          displayLabel: 'Prithvi Hotels · Ahmedabad (mostrar al taxista)',
+          displayValue: 'Prithvi Hotels — LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+          displaySub: 'Recepción: +91 89800 24295 · Rajeshkumar Patel: +91 70487 89150',
+          linkUrl: 'https://maps.app.goo.gl/kqVyTUZezpvUAKQ78',
+          linkLabel: 'Abrir en Google Maps'
         },
         {
           badge: '15 al 19 ene · Airbnb',
@@ -379,6 +381,17 @@ export const QUICK_CARDS = {
           copyValue: '+91 70487 89150'
         },
         {
+          badge: 'India · Hotel Ahmedabad',
+          title: 'Prithvi Hotels (Recepción)',
+          route: '+91 89800 24295 · +91 94265 04298',
+          time: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar',
+          meta: 'info@hotelprithvi.in · Fijo: +91 79 2547 1201',
+          tel: '+918980024295',
+          copyValue: '+91 89800 24295',
+          linkUrl: 'https://maps.app.goo.gl/kqVyTUZezpvUAKQ78',
+          linkLabel: 'Ver en Google Maps'
+        },
+        {
           badge: 'Roma · Airbnb',
           title: 'Key&Stay Property Management',
           route: '+39 375 843 9757',
@@ -487,13 +500,13 @@ export const QUICK_CARDS = {
       startIso: '2027-01-05T04:20:00+05:30',
       category: 'alojamientos',
       badge: 'Llegada a India',
-      title: 'Llegada a Ahmedabad (AMD · 04:20)',
-      subtitle: 'Hotel familia del novio: Balvatika, Maninagar · Contacto Rajesh +91 70487 89150',
-      alert: 'Tener a mano ETA impresa + pasaporte + Carta de Invitación + captura correo Embajada.',
-      copyValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
-      displayLabel: 'Dirección Hotel Ahmedabad (taxista)',
-      displayValue: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
-      displaySub: 'Rajeshkumar Patel: +91 70487 89150'
+      title: 'Llegada a Ahmedabad (AMD · 04:20) → Prithvi Hotels',
+      subtitle: 'Prithvi Hotels, Balvatika, Maninagar · Recepción +91 89800 24295 · Rajesh +91 70487 89150',
+      alert: 'Tener a mano ETA impresa + comprobante e-Arrival + pasaporte + Carta de Invitación + captura correo Embajada.',
+      copyValue: 'Prithvi Hotels, LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+      displayLabel: 'Prithvi Hotels · Ahmedabad (mostrar al taxista)',
+      displayValue: 'Prithvi Hotels — LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+      displaySub: 'Recepción: +91 89800 24295 · Rajeshkumar Patel: +91 70487 89150'
     },
     {
       id: 'wedding-1',
@@ -625,10 +638,10 @@ export const QUICK_CARDS = {
     ],
     addresses: [
       {
-        keywords: ['maninagar', 'balvatika', 'lg hospital'],
-        label: 'Hotel Ahmedabad',
-        value: 'LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
-        sub: 'Rajeshkumar Patel: +91 70487 89150'
+        keywords: ['prithvi', 'maninagar', 'balvatika', 'lg hospital'],
+        label: 'Prithvi Hotels (Ahmedabad)',
+        value: 'Prithvi Hotels — LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India',
+        sub: 'Recepción: +91 89800 24295 · Rajeshkumar Patel: +91 70487 89150'
       },
       {
         keywords: ['madhur milan', 'vanch gam', '382449'],
@@ -739,7 +752,7 @@ export const QUICK_CARDS = {
         '### e-Arrival Card de India (Obligatoria y Gratuita)\n\n' +
         '- **Cuándo hacerla:** dentro de las **72 horas anteriores a llegar a India** (entre el **2 y el 4 de enero de 2027**, antes de volar desde Estambul).\n' +
         '- **Dónde:** solo en el portal oficial [indianvisaonline.gov.in/earrival/](https://indianvisaonline.gov.in/earrival/).\n' +
-        '- **Qué pide:** pasaporte, nacionalidad, fecha de llegada, propósito del viaje, **historial real de países/escalas** (incluir España y Turquía) y **dirección del primer hotel en India**: `LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India` *(NO poner la dirección del salón de la boda)*.\n' +
+        '- **Qué pide:** pasaporte, nacionalidad, fecha de llegada, propósito del viaje, **historial real de países/escalas** (incluir España y Turquía) y **dirección del primer hotel en India**: `Prithvi Hotels, LG Hospital Rd, Opp. L.G. Ground, Balvatika, Maninagar, Ahmedabad, Gujarat 380008, India` *(NO poner la dirección del salón de la boda)*.\n' +
         '- **Importante:** NO sustituye la e-Visa; cada persona debe completarla y guardar el comprobante offline.'
     },
     {
