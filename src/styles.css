@@ -2111,9 +2111,11 @@ dialog::backdrop {
 
 .doc-viewer-img {
   display: block;
-  max-width: 100%;
+  max-width: min(100%, 34rem);
   height: auto;
+  padding: 0.45rem;
   border-radius: var(--radius-md);
+  background: #ffffff;
   box-shadow: var(--shadow-md);
 }
 
@@ -2137,6 +2139,122 @@ dialog::backdrop {
   color: var(--danger);
   text-align: center;
   font-size: 0.9rem;
+}
+
+/* Boarding Passes / Pases QR Tab */
+.bp-switcher {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.bp-flight-tab {
+  flex: 1 1 auto;
+}
+
+.bp-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.bp-summary-card {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bp-map-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bp-pass-card {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.bp-pass-card.is-mine {
+  border: 1.5px solid var(--accent);
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
+    var(--surface);
+}
+
+.bp-pass-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.bp-pass-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.bp-pass-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bp-mine-badge {
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.bp-pass-name {
+  margin: 0.1rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.bp-seat-box {
+  flex: 0 0 auto;
+  min-width: 4.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bp-seat-num {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.bp-seat-pos {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bp-qr-btn {
+  min-height: 40px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.84rem;
 }
 
 /* Toast */

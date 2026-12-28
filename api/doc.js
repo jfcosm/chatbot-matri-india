@@ -70,9 +70,25 @@ export default async function handler(req, res) {
     return sendJson(res, 200, { documents: listPrivateDocs() });
   }
 
-  // Protección estricta contra path traversal
-  const safeName = path.basename(requested);
-  if (safeName !== requested || safeName.startsWith('.') || safeName.toLowerCase() === 'readme.md') {
+  // Protección estricta contra path traversal (solo raíz o subcarpeta permitida boarding-passes/)
+  const ALLOWED_SUBDIRS = new Set(['boarding-passes']);
+  const normalizedReq = requested.replace(/^\/+/, '');
+  const parts = normalizedReq.split('/');
+  if (parts.length > 2) {
+    return sendJson(res, 400, { error: 'Nombre de archivo inválido.' });
+  }
+  const subdir = parts.length === 2 ? parts[0] : '';
+  const rawName = parts.length === 2 ? parts[1] : parts[0];
+  if (subdir && !ALLOWED_SUBDIRS.has(subdir)) {
+    return sendJson(res, 400, { error: 'Carpeta no permitida.' });
+  }
+  const safeName = path.basename(rawName);
+  if (
+    !safeName ||
+    safeName !== rawName ||
+    safeName.startsWith('.') ||
+    safeName.toLowerCase() === 'readme.md'
+  ) {
     return sendJson(res, 400, { error: 'Nombre de archivo inválido.' });
   }
 
@@ -87,10 +103,11 @@ export default async function handler(req, res) {
     return sendJson(res, 404, { error: 'Documento no encontrado.' });
   }
 
+  const relPath = subdir ? `${subdir}/${safeName}` : safeName;
   const filePath =
     typeof dir === 'string'
-      ? path.join(dir, safeName)
-      : new URL(`./${encodeURIComponent(safeName)}`, `${dir.href.replace(/\/$/, '')}/`);
+      ? path.join(dir, relPath)
+      : new URL(`./${relPath.split('/').map(encodeURIComponent).join('/')}`, `${dir.href.replace(/\/$/, '')}/`);
 
   if (!fs.existsSync(filePath)) {
     return sendJson(res, 404, { error: 'Documento no encontrado.' });

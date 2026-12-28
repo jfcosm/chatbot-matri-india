@@ -31,12 +31,34 @@ Base de conocimiento integral del viaje familiar y de amigos para compartir con 
 
 | Tramo | Aerolínea y vuelos | Fecha y horarios (hora local) | Ruta y terminales | Reserva (PNR) y tarifa | Asientos / Notas clave |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| **1. Ida** | **Avianca** `AV116` / `AV180` | 29 dic 16:15 → 20:20 (`BOG`) · Escala 1h 05m · 21:25 → 30 dic 13:30 (`BCN`) | `SCL` (T2) → `BOG` (T1) → `BCN` (T1) | `B8DPW7` · **Light (`0PC`)** | 4 pax. Sin bodega incluida. Tránsito en Bogotá **sin salir de zona internacional**. |
+| **1. Ida** | **Avianca** `AV116` / `AV180` | 29 dic 16:15 → 20:20 (`BOG`) · Escala 1h 05m · 21:25 → 30 dic 13:30 (`BCN`) | `SCL` (T2) → `BOG` (T1) → `BCN` (T1) | `B8DPW7` · **Light (`0PC`)** | **6 pax** (todos en `B8DPW7` · Check-in listo · **Equipaje de mano: SÍ**). Sin bodega incluida. Tránsito en Bogotá **sin salir de zona internacional**. |
 | **2. Ida** | **Pegasus** `PC1092` | 31 dic 12:45 → 18:20 | `BCN` (T2C) → `SAW` (Main Terminal) | `2JEYCA` *(ticket Claudio)* · **Bundle (`BNDL`)** | Ticket `6242269132393` (Claudio). Verificar que el PNR propio de la familia también indique `BNDL` (20 kg bodega). |
 | **3. Ida** | **Air Arabia** `G9322` / `G9418` | 4 ene 14:05 → 5 ene 04:20 (+1) · Total 11h 45m | `IST` → `SHJ` (escala 4h 50m) → `AMD` | `6QC4IP` · **Basic (`6 X No Bag`)** | 6 pax (AED 7.082,10). Asientos en ambos vuelos: **25B, 25C, 25D, 26D, 25E, 26E**. **Sale desde `IST`, NO `SAW`.** |
 | **4. Vuelta** | **Air Arabia** `G9419` / `G9668` | 15 ene 05:00 → 06:30 (`SHJ`) · Escala 1h 25m · 07:55 → 11:40 (`FCO`) | `AMD` (T2) → `SHJ` → `FCO` (T3) | `6X5UVP` · **Value** | 4 pax. Incluye **30 kg en bodega** por pasajero. Escala ajustada en Sharjah (equipaje sigue a Roma). |
 | **5. Vuelta** | **Ryanair** `FR6342` | 19 ene 17:05 → 18:55 | `FCO` → `BCN` | `D55KXW` · **Plus** | 4 pax (€319,12 / USD 376,96). Asientos: **23E, 24E, 23F, 24F**. **Solo boarding pass digital en la app Ryanair.** |
 | **6. Vuelta** | **Avianca** `AV181` / `AV97` | 20 ene 15:30 → 20:25 (`BOG`) · Escala 1h 20m · 21:45 → 21 ene 05:45 (`SCL`) | `BCN` (T1) → `BOG` (T1) → `SCL` (T2) | `B8DPW7` · **Classic (`1PC`)** | 4 pax. Incluye **1 × 23 kg en bodega** por pasajero. |
+
+### Pases de abordar (QR), asientos, horarios de puerta y tickets — Avianca Ida (29 dic 2026)
+
+Todos los **6 pasajeros** viajan bajo el mismo código de reserva **`B8DPW7`**, cabina **Económica (`Y`)**, con **`EQUIPAJE DE MANO: SÍ`** confirmado en los 12 pases de abordar (disponibles en la sección **🎫 Pases QR** de la app, protegidos con PIN).
+
+* **Tramo 1A — Avianca `AV116` (`SCL` T2 → `BOG` T1 · 29 dic):**
+  * **Tiempo en sala:** **15:15** · **Cierre de puertas:** **15:55** · **Despegue:** **16:15** · **Llegada Bogotá T1:** **20:20**.
+  * **Embarque:** todos en **Grupo C**.
+  * **Distribución en cabina (`3-3`, lado derecho del avión):** Rocío (`28D` pasillo) · fila 29 completa derecha: Helena (`29D` pasillo), Claudio (`29E` medio), Celeste (`29K` ventana) · fila 32 derecha: María Pía (`32E` medio), Francisco (`32K` ventana).
+* **Tramo 1B — Avianca `AV180` (`BOG` T1 → `BCN` T1 · 29 dic):**
+  * **Tiempo en sala:** **20:25** *(5 minutos después del aterrizaje programado de `AV116`: caminar directo a la puerta en zona de tránsito internacional)* · **Cierre de puertas:** **21:05** · **Despegue:** **21:25** · **Llegada Barcelona T1:** **30 dic 13:30**.
+  * **Embarque:** **Grupo F** (bloque central: María Pía, Francisco, Rocío) y **Grupo E** (bloque derecho: Helena, Claudio, Celeste).
+  * **Distribución en cabina (Boeing 787 `3-3-3` — ¡todos en la misma fila 38!):** bloque central `38D` María Pía (pasillo), `38E` Francisco (medio), `38F` Rocío (pasillo) · pasillo de por medio · bloque derecho `38G` Helena (pasillo), `38J` Claudio (medio), `38K` Celeste (ventana).
+
+| Pasajero | Iniciales mapa | Asiento `AV116` (SCL→BOG) | Grupo / Sec. `AV116` | Asiento `AV180` (BOG→BCN) | Grupo / Sec. `AV180` | E-Ticket Avianca *(decodificado QR)* | Notas |
+| ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- |
+| **José Francisco Carle Carrera** | `JC` | **32K** *(ventana)* | C · `#0089` | **38E** *(medio centro)* | F · `#0121` | `202-2492362072` | Equipaje de mano: SÍ |
+| **María Pía Rodríguez Rivera** | `MR` | **32E** *(medio)* | C · `#0090` | **38D** *(pasillo centro)* | F · `#0122` | `202-2492362074` | Equipaje de mano: SÍ |
+| **Celeste Carle Rodríguez** | `CC` | **29K** *(ventana)* | C · `#0091` | **38K** *(ventana der.)* | E · `#0123` | `202-2492362076` | Menor · Equipaje de mano: SÍ |
+| **Helena Carle Rodríguez** | `HC` | **29D** *(pasillo)* | C · `#0092` | **38G** *(pasillo der.)* | E · `#0124` | `202-2492362077` | Menor · Equipaje de mano: SÍ |
+| **Claudio Andrés Pérez Díaz** | `CP` | **29E** *(medio)* | C · `#0087` | **38J** *(medio der.)* | E · `#0119` | `202-2492362073` | LifeMiles `00155120560` · Equipaje de mano: SÍ |
+| **María Rocío Zacconi Peña** | `MZ` | **28D** *(pasillo)* | C · `#0088` | **38F** *(pasillo centro)* | F · `#0120` | `202-2492362075` | Equipaje de mano: SÍ |
 
 ### Alertas críticas de aeropuertos y embarque
 

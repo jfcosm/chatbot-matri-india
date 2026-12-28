@@ -14,6 +14,7 @@ import {
   clearCachedWeather,
   loadCachedWeather,
   prefetchWeather,
+  renderBoardingPassesTab,
   renderChecklistTab,
   renderDocumentsTab,
   renderPendingTab,
@@ -22,6 +23,7 @@ import {
 } from './guide-extras.js';
 
 const SECTION_ICONS = {
+  pases: '🎫',
   vuelos: '✈️',
   equipaje: '🧳',
   alojamientos: '🏨',
@@ -36,6 +38,12 @@ const SECTION_ICONS = {
 };
 
 const EXTRA_GUIDE_TABS = [
+  {
+    id: 'pases',
+    shortTitle: 'Pases QR',
+    subtitle: 'Códigos QR, asientos, grupos de embarque y mapas Avianca (AV116 / AV180)',
+    prompt: 'Dime mis asientos, horarios de puerta, grupo de embarque y ticket de los vuelos de ida de Avianca (AV116 y AV180).'
+  },
   {
     id: 'clima',
     shortTitle: 'Clima',
@@ -656,7 +664,7 @@ function renderNextMilestoneCard() {
   const guideBtn = document.createElement('button');
   guideBtn.type = 'button';
   guideBtn.className = 'mini-action-btn';
-  guideBtn.textContent = 'Ver detalle';
+  guideBtn.textContent = item.category === 'pases' ? '🎫 Ver pases QR' : 'Ver detalle';
   guideBtn.addEventListener('click', () => openGuideModal(item.category || 'vuelos'));
   actions.appendChild(guideBtn);
 
@@ -670,6 +678,11 @@ function renderQuickCards() {
   quickCardsGrid.replaceChildren();
 
   const cards = [
+    {
+      id: 'pases',
+      title: 'Pases QR y Asientos',
+      subtitle: 'Avianca AV116 y AV180 · 6 pax · Mapas'
+    },
     ...sections.map((s) => ({
       id: s.id,
       title: s.title,
@@ -756,12 +769,13 @@ function getAllGuideTabs() {
     prompt: s.prompt
   }));
   const pendingCount = state.quickCards?.pendientes?.length || 0;
-  const extras = EXTRA_GUIDE_TABS.map((t) =>
+  const pasesTab = EXTRA_GUIDE_TABS.find((t) => t.id === 'pases');
+  const otherExtras = EXTRA_GUIDE_TABS.filter((t) => t.id !== 'pases').map((t) =>
     t.id === 'pendientes' && pendingCount > 0
       ? { ...t, shortTitle: `Pendientes (${pendingCount})` }
       : t
   );
-  return [...core, ...extras];
+  return [...(pasesTab ? [pasesTab] : []), ...core, ...otherExtras];
 }
 
 function renderGuideTabs() {
@@ -787,7 +801,21 @@ function renderGuideSection(sectionId) {
   const extra = EXTRA_GUIDE_TABS.find((t) => t.id === sectionId);
   if (extra) {
     guideSubtitle.textContent = extra.subtitle;
-    if (sectionId === 'clima') {
+    if (sectionId === 'pases') {
+      renderBoardingPassesTab(guideBody, state.quickCards?.boardingPasses || [], {
+        traveler: state.traveler,
+        isOffline: state.isOffline,
+        onCopy: copyText,
+        onOpenDoc: (doc) => {
+          if (!navigator.onLine) {
+            showToast('Necesitas conexión para cargar la imagen del pase.');
+            return;
+          }
+          guideDialog.close();
+          docViewer.open(doc);
+        }
+      });
+    } else if (sectionId === 'clima') {
       renderWeatherTab(guideBody, { isOffline: state.isOffline, onToast: showToast });
     } else if (sectionId === 'checklist') {
       renderChecklistTab(guideBody, state.quickCards?.checklist || [], showToast);

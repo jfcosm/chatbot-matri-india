@@ -327,6 +327,188 @@ export function renderUtilitiesTab(container) {
   container.appendChild(convCard);
 }
 
+export function renderBoardingPassesTab(
+  container,
+  flights = [],
+  { traveler = 'todos', isOffline = false, onOpenDoc = null, onCopy = null } = {}
+) {
+  container.replaceChildren();
+
+  if (!Array.isArray(flights) || flights.length === 0) {
+    const empty = document.createElement('article');
+    empty.className = 'guide-item';
+    const p = document.createElement('p');
+    p.className = 'guide-item-meta';
+    p.textContent = 'Aún no hay pases de abordar cargados.';
+    empty.appendChild(p);
+    container.appendChild(empty);
+    return;
+  }
+
+  let activeFlightIdx = 0;
+
+  if (isOffline) {
+    const offNote = document.createElement('div');
+    offNote.className = 'guide-alert';
+    offNote.textContent =
+      '⚠️ Sin conexión: puedes ver tus asientos, horarios de puerta y tickets aquí; las imágenes QR requieren haberse abierto antes o tener señal.';
+    container.appendChild(offNote);
+  }
+
+  const switcher = document.createElement('div');
+  switcher.className = 'bp-switcher';
+  container.appendChild(switcher);
+
+  const contentWrap = document.createElement('div');
+  contentWrap.className = 'bp-content';
+  container.appendChild(contentWrap);
+
+  const isParent = traveler === 'francisco' || traveler === 'mariapia';
+
+  const sortPassesForTraveler = (passes) => {
+    const rank = (p) => {
+      if (p.travelerId === traveler) return 0;
+      if (isParent && (p.travelerId === 'francisco' || p.travelerId === 'mariapia')) return 1;
+      if (isParent && p.familyGroup) return 2;
+      if ((traveler === 'claudio' || traveler === 'rocio') && (p.travelerId === 'claudio' || p.travelerId === 'rocio')) {
+        return 1;
+      }
+      return 3;
+    };
+    return [...passes].sort((a, b) => rank(a) - rank(b));
+  };
+
+  const renderFlight = () => {
+    const flight = flights[activeFlightIdx];
+    switcher.replaceChildren();
+    flights.forEach((f, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'guide-tab bp-flight-tab';
+      btn.setAttribute('aria-selected', String(idx === activeFlightIdx));
+      btn.textContent = `✈️ ${f.flightId} · ${f.terminals.replace(/ \(T\d\)/g, '')}`;
+      btn.addEventListener('click', () => {
+        activeFlightIdx = idx;
+        renderFlight();
+      });
+      switcher.appendChild(btn);
+    });
+
+    contentWrap.replaceChildren();
+
+    // Tarjeta resumen del vuelo + botón Mapa de asientos
+    const summary = document.createElement('article');
+    summary.className = 'bp-summary-card';
+
+    const title = document.createElement('h2');
+    title.className = 'guide-item-title';
+    title.textContent = `${flight.title} (${flight.date})`;
+
+    const timing = document.createElement('p');
+    timing.className = 'guide-item-route';
+    timing.textContent = flight.timing;
+
+    const note = document.createElement('p');
+    note.className = 'guide-item-meta';
+    note.textContent = `PNR: ${flight.pnr} · ${flight.note}`;
+
+    const summaryActions = document.createElement('div');
+    summaryActions.className = 'guide-item-actions';
+
+    if (flight.seatMap) {
+      const mapBtn = document.createElement('button');
+      mapBtn.type = 'button';
+      mapBtn.className = 'mini-action-btn bp-map-btn';
+      mapBtn.textContent = '🗺️ Ver mapa de asientos';
+      mapBtn.addEventListener('click', () => onOpenDoc?.(flight.seatMap));
+      summaryActions.appendChild(mapBtn);
+    }
+
+    const pnrBtn = document.createElement('button');
+    pnrBtn.type = 'button';
+    pnrBtn.className = 'mini-action-btn';
+    pnrBtn.textContent = `Copiar PNR ${flight.pnr}`;
+    pnrBtn.addEventListener('click', () => onCopy?.(flight.pnr, `PNR ${flight.pnr} copiado`));
+    summaryActions.appendChild(pnrBtn);
+
+    summary.append(title, timing, note, summaryActions);
+    contentWrap.appendChild(summary);
+
+    // Pases QR por pasajero (ordenados poniendo primero al usuario activo)
+    const sorted = sortPassesForTraveler(flight.passes || []);
+    for (const p of sorted) {
+      const isMine = p.travelerId === traveler;
+      const card = document.createElement('article');
+      card.className = `bp-pass-card${isMine ? ' is-mine' : ''}`;
+
+      const topRow = document.createElement('div');
+      topRow.className = 'bp-pass-top';
+
+      const infoCol = document.createElement('div');
+      infoCol.className = 'bp-pass-info';
+
+      const badges = document.createElement('div');
+      badges.className = 'bp-pass-badges';
+
+      if (isMine) {
+        const mineBadge = document.createElement('span');
+        mineBadge.className = 'bp-mine-badge';
+        mineBadge.textContent = 'Tu pase';
+        badges.appendChild(mineBadge);
+      }
+
+      const grpBadge = document.createElement('span');
+      grpBadge.className = 'guide-item-badge';
+      grpBadge.textContent = `Grupo ${p.group} · Sec. #${p.seq}`;
+      badges.appendChild(grpBadge);
+
+      const nameEl = document.createElement('h3');
+      nameEl.className = 'bp-pass-name';
+      nameEl.textContent = `${p.passenger} (${p.initials})`;
+
+      const metaEl = document.createElement('p');
+      metaEl.className = 'guide-item-meta';
+      metaEl.textContent = `Ticket ${p.ticket}${p.lifemiles ? ` · LifeMiles ${p.lifemiles}` : ''}`;
+
+      infoCol.append(badges, nameEl, metaEl);
+
+      const seatBox = document.createElement('div');
+      seatBox.className = 'bp-seat-box';
+      const seatNum = document.createElement('strong');
+      seatNum.className = 'bp-seat-num';
+      seatNum.textContent = p.seat;
+      const seatPos = document.createElement('span');
+      seatPos.className = 'bp-seat-pos';
+      seatPos.textContent = p.position;
+      seatBox.append(seatNum, seatPos);
+
+      topRow.append(infoCol, seatBox);
+
+      const actions = document.createElement('div');
+      actions.className = 'guide-item-actions';
+
+      const qrBtn = document.createElement('button');
+      qrBtn.type = 'button';
+      qrBtn.className = 'primary-btn bp-qr-btn';
+      qrBtn.textContent = '🎫 Ver código QR';
+      qrBtn.addEventListener('click', () => onOpenDoc?.(p));
+      actions.appendChild(qrBtn);
+
+      const dlLink = document.createElement('a');
+      dlLink.className = 'mini-action-btn';
+      dlLink.href = `${p.url}&download=1`;
+      dlLink.setAttribute('download', p.name);
+      dlLink.textContent = 'Guardar';
+      actions.appendChild(dlLink);
+
+      card.append(topRow, actions);
+      contentWrap.appendChild(card);
+    }
+  };
+
+  renderFlight();
+}
+
 export function renderDocumentsTab(container, documents = [], isOffline = false, onOpenDoc = null) {
   container.replaceChildren();
 

@@ -99,15 +99,15 @@ export const QUICK_CARDS = {
       ],
       items: [
         {
-          badge: '1. Ida · 29–30 dic',
-          title: 'Avianca AV116 / AV180',
+          badge: '1. Ida · 29–30 dic · Check-in listo',
+          title: 'Avianca AV116 / AV180 (6 pax)',
           route: 'SCL (T2) → BOG (T1) → BCN (T1)',
-          time: '16:15 → 20:20 · escala 1h 05m · 21:25 → 13:30 (+1)',
-          meta: 'PNR: B8DPW7 · Tarifa Light (0PC, sin bodega) · 4 pax',
+          time: 'AV116 sala 15:15 / cierre 15:55 / sale 16:15 · AV180 sala 20:25 / cierre 21:05 / sale 21:25',
+          meta: 'PNR: B8DPW7 (6 pax) · Light (Equipaje de mano: SÍ, sin bodega) · AV116: 28D, 29D/E/K, 32E/K · AV180: fila 38 (D–K)',
           copyValue: 'B8DPW7',
-          displayLabel: 'PNR Avianca (AV116 / AV180)',
+          displayLabel: 'PNR Avianca (AV116 / AV180 · 6 pax)',
           displayValue: 'B8DPW7',
-          displaySub: 'SCL (T2) → BOG (T1) → BCN (T1) · 29 dic 16:15'
+          displaySub: 'AV116 sala 15:15 (cierre 15:55) · AV180 sala 20:25 (cierre 21:05)'
         },
         {
           badge: '2. Ida · 31 dic',
@@ -455,15 +455,15 @@ export const QUICK_CARDS = {
       id: 'flight-1',
       date: '2026-12-29',
       startIso: '2026-12-29T16:15:00-03:00',
-      category: 'vuelos',
-      badge: 'Vuelo 1 · Ida',
+      category: 'pases',
+      badge: 'Vuelo 1 · Check-in listo (6 pax)',
       title: 'Avianca AV116 / AV180 · SCL → BOG → BCN',
-      subtitle: 'Sale 16:15 desde SCL (T2) · Escala 1h 05m en BOG sin salir de zona internacional',
-      alert: 'Tarifa Light sin bodega · Llevar solo carry-on (55×35×20 cm / 7 kg) + artículo personal.',
+      subtitle: 'AV116 sala 15:15 · cierre 15:55 · sale 16:15 (Grupo C) · AV180 sala 20:25 · cierre 21:05 (fila 38)',
+      alert: 'Pases QR ya cargados en 🎫 Pases QR · Equipaje de mano: SÍ (sin bodega) · En BOG caminar directo a puerta sin salir de tránsito.',
       copyValue: 'B8DPW7',
-      displayLabel: 'PNR Avianca Ida (AV116 / AV180)',
+      displayLabel: 'PNR Avianca Ida (AV116 / AV180 · 6 pax)',
       displayValue: 'B8DPW7',
-      displaySub: 'SCL (T2) 16:15 → BOG (T1) → BCN (T1)'
+      displaySub: 'SCL (T2) sala 15:15 · AV180 fila 38D–38K · Ver 🎫 Pases QR'
     },
     {
       id: 'bcn-arrive',
@@ -666,7 +666,254 @@ export const QUICK_CARDS = {
       }
     ]
   },
+  boardingPasses: [
+    {
+      flightId: 'AV116',
+      title: 'Avianca AV116 · Santiago → Bogotá',
+      date: 'Martes 29 dic 2026',
+      terminals: 'SCL (T2) → BOG (T1)',
+      timing: 'En sala: 15:15 · Cierre puertas: 15:55 · Despegue: 16:15 · Llega 20:20',
+      pnr: 'B8DPW7',
+      note: 'Todos en Grupo C · Equipaje de mano: SÍ (sin bodega) · Lado derecho (filas 28, 29 y 32).',
+      seatMap: {
+        name: 'AV116-SCL-BOG-Mapa-Asientos.jpg',
+        label: 'Mapa de asientos AV116 (SCL → BOG)',
+        ext: 'JPG',
+        sizeKb: 95,
+        url: '/api/doc?file=boarding-passes/AV116-SCL-BOG-Mapa-Asientos.jpg'
+      },
+      passes: [
+        {
+          travelerId: 'francisco',
+          passenger: 'Francisco Carle',
+          initials: 'JC',
+          seat: '32K',
+          position: 'Ventana',
+          group: 'C',
+          seq: '0089',
+          ticket: '202-2492362072',
+          name: 'AV116-SCL-BOG-01-Francisco-32K.jpg',
+          label: 'QR AV116 · Francisco (Asiento 32K)',
+          ext: 'JPG',
+          sizeKb: 75,
+          url: '/api/doc?file=boarding-passes/AV116-SCL-BOG-01-Francisco-32K.jpg'
+        },
+        {
+          travelerId: 'mariapia',
+          passenger: 'María Pía Rodríguez',
+          initials: 'MR',
+          seat: '32E',
+          position: 'Medio',
+          group: 'C',
+          seq: '0090',
+          ticket: '202-2492362074',
+          name: 'AV116-SCL-BOG-02-MariaPia-32E.jpg',
+          label: 'QR AV116 · María Pía (Asiento 32E)',
+          ext: 'JPG',
+          sizeKb: 76,
+          url: '/api/doc?file=boarding-passes/AV116-SCL-BOG-02-MariaPia-32E.jpg'
+        },
+        {
+          travelerId: 'celeste',
+          familyGroup: true,
+          passenger: 'Celeste Carle',
+          initials: 'CC',
+          seat: '29K',
+          position: 'Ventana',
+          group: 'C',
+          seq: '0091',
+          ticket: '202-2492362076',
+          name: 'AV116-SCL-BOG-03-Celeste-29K.jpg',
+          label: 'QR AV116 · Celeste (Asiento 29K)',
+          ext: 'JPG',
+          sizeKb: 78,
+          url: '/api/doc?file=boarding-passes/AV116-SCL-BOG-03-Celeste-29K.jpg'
+        },
+        {
+          travelerId: 'helena',
+          familyGroup: true,
+          passenger: 'Helena Carle',
+          initials: 'HC',
+          seat: '29D',
+          position: 'Pasillo',
+          group: 'C',
+          seq: '0092',
+          ticket: '202-2492362077',
+          name: 'AV116-SCL-BOG-04-Helena-29D.jpg',
+          label: 'QR AV116 · Helena (Asiento 29D)',
+          ext: 'JPG',
+          sizeKb: 74,
+          url: '/api/doc?file=boarding-passes/AV116-SCL-BOG-04-Helena-29D.jpg'
+        },
+        {
+          travelerId: 'claudio',
+          passenger: 'Claudio Pérez',
+          initials: 'CP',
+          seat: '29E',
+          position: 'Medio',
+          group: 'C',
+          seq: '0087',
+          ticket: '202-2492362073',
+          lifemiles: '00155120560',
+          name: 'AV116-SCL-BOG-05-Claudio-29E.jpg',
+          label: 'QR AV116 · Claudio (Asiento 29E)',
+          ext: 'JPG',
+          sizeKb: 75,
+          url: '/api/doc?file=boarding-passes/AV116-SCL-BOG-05-Claudio-29E.jpg'
+        },
+        {
+          travelerId: 'rocio',
+          passenger: 'Rocío Zacconi',
+          initials: 'MZ',
+          seat: '28D',
+          position: 'Pasillo',
+          group: 'C',
+          seq: '0088',
+          ticket: '202-2492362075',
+          name: 'AV116-SCL-BOG-06-Rocio-28D.jpg',
+          label: 'QR AV116 · Rocío (Asiento 28D)',
+          ext: 'JPG',
+          sizeKb: 76,
+          url: '/api/doc?file=boarding-passes/AV116-SCL-BOG-06-Rocio-28D.jpg'
+        }
+      ]
+    },
+    {
+      flightId: 'AV180',
+      title: 'Avianca AV180 · Bogotá → Barcelona',
+      date: 'Martes 29 dic 2026',
+      terminals: 'BOG (T1) → BCN (T1)',
+      timing: 'En sala: 20:25 · Cierre puertas: 21:05 · Despegue: 21:25 · Llega 30 dic 13:30',
+      pnr: 'B8DPW7',
+      note: '¡Todos los 6 en fila 38! Grupo F (38D–F centro) y Grupo E (38G–K derecha) · Equipaje de mano: SÍ.',
+      seatMap: {
+        name: 'AV180-BOG-BCN-Mapa-Asientos.jpg',
+        label: 'Mapa de asientos AV180 (BOG → BCN)',
+        ext: 'JPG',
+        sizeKb: 65,
+        url: '/api/doc?file=boarding-passes/AV180-BOG-BCN-Mapa-Asientos.jpg'
+      },
+      passes: [
+        {
+          travelerId: 'francisco',
+          passenger: 'Francisco Carle',
+          initials: 'JC',
+          seat: '38E',
+          position: 'Medio centro',
+          group: 'F',
+          seq: '0121',
+          ticket: '202-2492362072',
+          name: 'AV180-BOG-BCN-01-Francisco-38E.jpg',
+          label: 'QR AV180 · Francisco (Asiento 38E)',
+          ext: 'JPG',
+          sizeKb: 75,
+          url: '/api/doc?file=boarding-passes/AV180-BOG-BCN-01-Francisco-38E.jpg'
+        },
+        {
+          travelerId: 'mariapia',
+          passenger: 'María Pía Rodríguez',
+          initials: 'MR',
+          seat: '38D',
+          position: 'Pasillo centro',
+          group: 'F',
+          seq: '0122',
+          ticket: '202-2492362074',
+          name: 'AV180-BOG-BCN-02-MariaPia-38D.jpg',
+          label: 'QR AV180 · María Pía (Asiento 38D)',
+          ext: 'JPG',
+          sizeKb: 77,
+          url: '/api/doc?file=boarding-passes/AV180-BOG-BCN-02-MariaPia-38D.jpg'
+        },
+        {
+          travelerId: 'celeste',
+          familyGroup: true,
+          passenger: 'Celeste Carle',
+          initials: 'CC',
+          seat: '38K',
+          position: 'Ventana der.',
+          group: 'E',
+          seq: '0123',
+          ticket: '202-2492362076',
+          name: 'AV180-BOG-BCN-03-Celeste-38K.jpg',
+          label: 'QR AV180 · Celeste (Asiento 38K)',
+          ext: 'JPG',
+          sizeKb: 78,
+          url: '/api/doc?file=boarding-passes/AV180-BOG-BCN-03-Celeste-38K.jpg'
+        },
+        {
+          travelerId: 'helena',
+          familyGroup: true,
+          passenger: 'Helena Carle',
+          initials: 'HC',
+          seat: '38G',
+          position: 'Pasillo der.',
+          group: 'E',
+          seq: '0124',
+          ticket: '202-2492362077',
+          name: 'AV180-BOG-BCN-04-Helena-38G.jpg',
+          label: 'QR AV180 · Helena (Asiento 38G)',
+          ext: 'JPG',
+          sizeKb: 76,
+          url: '/api/doc?file=boarding-passes/AV180-BOG-BCN-04-Helena-38G.jpg'
+        },
+        {
+          travelerId: 'claudio',
+          passenger: 'Claudio Pérez',
+          initials: 'CP',
+          seat: '38J',
+          position: 'Medio der.',
+          group: 'E',
+          seq: '0119',
+          ticket: '202-2492362073',
+          lifemiles: '00155120560',
+          name: 'AV180-BOG-BCN-05-Claudio-38J.jpg',
+          label: 'QR AV180 · Claudio (Asiento 38J)',
+          ext: 'JPG',
+          sizeKb: 76,
+          url: '/api/doc?file=boarding-passes/AV180-BOG-BCN-05-Claudio-38J.jpg'
+        },
+        {
+          travelerId: 'rocio',
+          passenger: 'Rocío Zacconi',
+          initials: 'MZ',
+          seat: '38F',
+          position: 'Pasillo centro',
+          group: 'F',
+          seq: '0120',
+          ticket: '202-2492362075',
+          name: 'AV180-BOG-BCN-06-Rocio-38F.jpg',
+          label: 'QR AV180 · Rocío (Asiento 38F)',
+          ext: 'JPG',
+          sizeKb: 78,
+          url: '/api/doc?file=boarding-passes/AV180-BOG-BCN-06-Rocio-38F.jpg'
+        }
+      ]
+    }
+  ],
   offlineIntents: [
+    {
+      id: 'avianca_ida',
+      pattern: '(av116|av180|avianca|mi\\s*asiento|mis\\s*asientos|asiento|asientos|boarding|pase\\s*de\\s*abordar|pases|qr|puerta|cierre\\s*de\\s*puertas|tiempo\\s*en\\s*sala|grupo\\s*de\\s*embarque|lifemiles|ticket)',
+      excludePattern: '(ryanair|air\\s*arabia|pegasus|fr6342|g9322|pc1092)',
+      answer:
+        '### Avianca Ida · 29 dic 2026 (`PNR B8DPW7` · 6 pax · Equipaje de mano: SÍ)\n\n' +
+        '- **`AV116` (`SCL` T2 → `BOG` T1):** En sala **15:15** · Cierre puertas **15:55** · Sale **16:15** · Todos en **Grupo C**.\n' +
+        '  - Asientos: **Francisco `32K`** (ventana), **María Pía `32E`** (medio), **Celeste `29K`** (ventana), **Helena `29D`** (pasillo), **Claudio `29E`** (medio), **Rocío `28D`** (pasillo).\n' +
+        '- **`AV180` (`BOG` T1 → `BCN` T1):** En sala **20:25** · Cierre puertas **21:05** · Sale **21:25** · **¡Todos en fila 38!**\n' +
+        '  - Centro (**Grupo F**): **María Pía `38D`** · **Francisco `38E`** · **Rocío `38F`**.\n' +
+        '  - Derecha (**Grupo E**): **Helena `38G`** · **Claudio `38J`** · **Celeste `38K`**.\n\n' +
+        '> Abre la tarjeta **🎫 Pases QR** en la app para mostrar tu código QR y los mapas de asientos.',
+      byTraveler: {
+        francisco:
+          '\n\n**Tus asientos (Francisco):** `AV116` **`32K`** (ventana, Grupo C) · `AV180` **`38E`** (medio centro, Grupo F) · Ticket `202-2492362072`. *(Hijas: Celeste `29K`/`38K`, Helena `29D`/`38G`).*',
+        mariapia:
+          '\n\n**Tus asientos (María Pía):** `AV116` **`32E`** (medio, Grupo C) · `AV180` **`38D`** (pasillo centro, Grupo F) · Ticket `202-2492362074`. *(Hijas: Celeste `29K`/`38K`, Helena `29D`/`38G`).*',
+        claudio:
+          '\n\n**Tus asientos (Claudio):** `AV116` **`29E`** (medio, Grupo C) · `AV180` **`38J`** (medio derecha, Grupo E) · Ticket `202-2492362073` · LifeMiles `00155120560`.',
+        rocio:
+          '\n\n**Tus asientos (Rocío):** `AV116` **`28D`** (pasillo, Grupo C) · `AV180` **`38F`** (pasillo centro, Grupo F) · Ticket `202-2492362075`.'
+      }
+    },
     {
       id: 'fiebre_amarilla',
       pattern: '(fiebre\\s*amarilla|vacuna|vacunas|srp|sarampion|cesfam)',
