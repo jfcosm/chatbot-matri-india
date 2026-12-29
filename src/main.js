@@ -27,6 +27,7 @@ const SECTION_ICONS = {
   vuelos: '✈️',
   equipaje: '🧳',
   alojamientos: '🏨',
+  turismo: '🗺️',
   matrimonio: '💍',
   visas: '🛂',
   contactos: '📞',

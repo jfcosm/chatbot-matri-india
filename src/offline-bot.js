@@ -20,7 +20,8 @@ const SYNONYM_GROUPS = [
   ['roaming', 'esim', 'chip', 'internet', 'celular', 'celulares', 'whatsapp', 'telefono', 'contacto', 'contactos', 'emergencia'],
   ['trabajo', 'remoto', 'libre', 'libres', 'horas', 'oficina'],
   ['pendiente', 'pendientes', 'falta', 'faltan', 'completar', 'checklist'],
-  ['clima', 'tiempo', 'temperatura', 'temperaturas', 'pronostico', 'lluvia', 'frio', 'calor', 'abrigo', 'chaqueta', 'ropa', 'empacar']
+  ['clima', 'tiempo', 'temperatura', 'temperaturas', 'pronostico', 'lluvia', 'frio', 'calor', 'abrigo', 'chaqueta', 'ropa', 'empacar'],
+  ['turismo', 'gratis', 'gratuito', 'gratuitos', 'traslado', 'traslados', 'van', 'furgoneta', 'chofix', 'terravision', 'havaist', 'havabus', 'istanbulkart', 'rodalies', 'metro', 'taxi', 'mezquita', 'bazar', 'bunkers', 'trevi', 'presupuesto', 'meridiana']
 ];
 
 function norm(str) {

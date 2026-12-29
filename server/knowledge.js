@@ -2,37 +2,50 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 let cachedDoc = null;
+let cachedEuropeGuide = null;
 
-export function getMasterDocument() {
-  if (cachedDoc) return cachedDoc;
-
+function readDataFile(filename) {
   const candidates = [
-    path.join(process.cwd(), 'data', 'viaje_india_2026_master.md'),
-    new URL('../data/viaje_india_2026_master.md', import.meta.url),
-    new URL('./data/viaje_india_2026_master.md', import.meta.url),
-    path.resolve('data/viaje_india_2026_master.md')
+    path.join(process.cwd(), 'data', filename),
+    new URL(`../data/${filename}`, import.meta.url),
+    new URL(`./data/${filename}`, import.meta.url),
+    path.resolve('data', filename)
   ];
 
   for (const candidate of candidates) {
     try {
       if (fs.existsSync(candidate)) {
-        cachedDoc = fs.readFileSync(candidate, 'utf8');
-        return cachedDoc;
+        return fs.readFileSync(candidate, 'utf8');
       }
     } catch {
       // try next path
     }
   }
 
-  const err = new Error('No se encontró data/viaje_india_2026_master.md en el servidor.');
+  const err = new Error(`No se encontró data/${filename} en el servidor.`);
   err.code = 'DOC_NOT_FOUND';
   throw err;
+}
+
+export function getMasterDocument() {
+  if (cachedDoc) return cachedDoc;
+  cachedDoc = readDataFile('viaje_india_2026_master.md');
+  return cachedDoc;
+}
+
+export function getEuropeTurkeyGuide() {
+  if (cachedEuropeGuide) return cachedEuropeGuide;
+  cachedEuropeGuide = readDataFile('guia_maestra_viaje_europa_turquia.md');
+  return cachedEuropeGuide;
 }
 
 export function getOfflineMasterDocument() {
   const doc = getMasterDocument();
   const match = doc.match(/\n## \d+\.\s*Prompt de Sistema/i);
-  return match && typeof match.index === 'number' ? doc.slice(0, match.index).trim() : doc.trim();
+  const cleanMaster =
+    match && typeof match.index === 'number' ? doc.slice(0, match.index).trim() : doc.trim();
+  const europeGuide = getEuropeTurkeyGuide().trim();
+  return `${cleanMaster}\n\n---\n\n${europeGuide}`;
 }
 
 const TRAVELER_PROFILES = {
@@ -45,12 +58,14 @@ const TRAVELER_PROFILES = {
 
 export function buildSystemInstruction(travelerKey = 'todos') {
   const doc = getMasterDocument();
+  const europeGuide = getEuropeTurkeyGuide();
   const travelerDesc = TRAVELER_PROFILES[travelerKey] || TRAVELER_PROFILES.todos;
 
-  return `Eres el asistente privado del viaje familiar y de amigos de Francisco, María Pía, Celeste, Helena, Claudio y Rocío (Chile – España – Turquía – India – Italia, 29 dic 2026 al 21 ene 2027).
+  return `Eres el asistente privado del viaje familiar y de amigos de Francisco, María Pía, Celeste, Helena, Claudio y Rocío (grupo de 6 personas · Chile – España – Turquía – India – Italia, 29 dic 2026 al 21 ene 2027).
 Responde siempre en español de Chile, de forma directa, práctica, cálida y concisa. Usa formato Markdown limpio (viñetas, negritas, tablas breves cuando ayuden a comparar).
-Basa tus respuestas exclusivamente en el Documento Maestro del Viaje proporcionado más abajo.
-Si te preguntan un dato que figura como [Completar] o que no aparece en el documento (por ejemplo, hoteles de Barcelona/Estambul, póliza de seguro médico, e-Visas de Claudio/Rocío o direcciones exactas de salones de la boda aún no cargadas), dilo claramente sin inventar nada.
+Prioriza siempre los datos, precios, horarios, enlaces y rutas de los dos documentos adjuntos (el Documento Maestro del Viaje y la Guía Maestra de Barcelona, Estambul y Roma) como fuente principal de verdad antes de usar conocimiento general.
+Para consultas sobre Barcelona, Estambul y Roma (puntos de interés gratuitos o sin reserva previa, traslados desde aeropuertos y presupuesto diario), recuerda siempre que somos un **grupo de 6 personas**, priorizando opciones económicas y vans privadas para 6 cuando convenga más que 2 taxis o trenes caros.
+Si te preguntan un dato que figura como [Completar] o que no aparece en los documentos (por ejemplo, una dirección exacta aún no confirmada, código de reserva pendiente, póliza de seguro médico o e-Visas de Claudio/Rocío), indícalo explícitamente sin inventar nada.
 
 Usuario activo que está haciendo la consulta: ${travelerDesc}. Si pregunta en primera persona ("mi vuelo", "mi visa", "mi asiento", "mi maleta"), prioriza los datos de esa persona y aclara si aplica a la familia (4) o al grupo completo (6).
 
@@ -63,7 +78,11 @@ Cuando respondas sobre vuelos, aeropuertos o equipaje, recuerda incluir siempre 
 
 --- INICIO DOCUMENTO MAESTRO DEL VIAJE ---
 ${doc}
---- FIN DOCUMENTO MAESTRO DEL VIAJE ---`;
+--- FIN DOCUMENTO MAESTRO DEL VIAJE ---
+
+--- INICIO GUÍA MAESTRA DE VIAJE: BARCELONA, ESTAMBUL Y ROMA (6 PERSONAS) ---
+${europeGuide}
+--- FIN GUÍA MAESTRA DE VIAJE: BARCELONA, ESTAMBUL Y ROMA ---`;
 }
 
 // Tarjetas estructuradas servidas únicamente tras verificar el PIN de 6 dígitos
@@ -244,6 +263,43 @@ export const QUICK_CARDS = {
           displaySub: 'Gallo Hill Retreat · Reserva HMH8MRF4P2 · +39 375 843 9757',
           linkUrl: 'https://maps.google.com/maps?daddr=41.8969292,12.4530377',
           linkLabel: 'Abrir en Google Maps'
+        }
+      ]
+    },
+    {
+      id: 'turismo',
+      title: 'Turismo y Traslados',
+      shortTitle: 'Turismo',
+      subtitle: 'Vans para 6 y panoramas gratis (BCN · IST · FCO)',
+      prompt: 'Resúmeme los mejores traslados desde el aeropuerto para 6 personas y los lugares gratuitos sin reserva en Barcelona, Estambul y Roma.',
+      alerts: [
+        'Optimizado para 6 personas: en Barcelona, Estambul y Roma una van privada suele salir igual o más barata que 2 taxis o trenes expresos.'
+      ],
+      items: [
+        {
+          badge: 'Barcelona · BCN → Av. Meridiana 97',
+          title: 'Traslados y panoramas gratis en Barcelona',
+          route: 'Van Chofix: 39 €/trayecto (78 € i/v, hasta 8 plazas) · Rodalies R2N: 5–6 €/pax',
+          time: 'Gratis sin reserva: Barri Gòtic, El Born, Boqueria, Bunkers del Carmel, Montjuïc, La Virreina, Santa Maria del Mar, Catedral (culto)',
+          meta: 'Presupuesto diario ref.: 55–90 €/pax. Metro L9 Sud: 5,50 €/pax. 2 taxis: 80–110 €.',
+          linkUrl: 'https://www.chofix.com/es/traslados-aeropuerto-barcelona-transfer-privado-taxi',
+          linkLabel: 'Reservar Chofix (BCN)'
+        },
+        {
+          badge: 'Estambul · SAW / IST → Sultanahmet',
+          title: 'Traslados y panoramas gratis en Estambul',
+          route: 'Van privada (6 pax): 45–65 €/trayecto · Metro M4/M11: 1–1,50 €/pax (Istanbulkart) · Havabus/Havaist: 5–7 €/pax',
+          time: 'Gratis sin reserva: Mezquita Azul, Süleymaniye, Gran Bazar (cierra dom.), Bazar Egipcio, Balat/Fener, Parque Gülhane, Pierre Loti, Ortaköy, SALT Galata',
+          meta: 'Presupuesto diario ref.: 30–50 €/pax. Santa Sofía es de pago (25 €). Uber/BiTaksi Vito: 35–55 €.'
+        },
+        {
+          badge: 'Roma · FCO → Centro / Alojamiento',
+          title: 'Traslados y panoramas gratis en Roma',
+          route: 'Van privada (6 pax): 65–85 €/trayecto · Bus Terravision: 6–7 €/pax · Tren FL1: 8 €/pax',
+          time: 'Gratis sin reserva: Fontana di Trevi, Piazza Navona, Basílica de San Pedro, Vittoriano, iglesias con Caravaggio y Miguel Ángel, Villa Borghese, Jardín de los Naranjos',
+          meta: 'Presupuesto diario ref.: 55–95 €/pax. Leonardo Express (14 €/pax = 84 €) y 2 taxis (110 €) salen más caros que van. Panteón: 5 €.',
+          linkUrl: 'https://www.terravision.eu/',
+          linkLabel: 'Ver Bus Terravision'
         }
       ]
     },
@@ -931,7 +987,7 @@ export const QUICK_CARDS = {
     {
       id: 'estambul',
       pattern: '(estambul|istanbul|sabiha|\\bsaw\\b|\\bist\\b)',
-      excludePattern: '(hotel|alojamiento|dormir|airbnb|sultanahmet)',
+      excludePattern: '(hotel|alojamiento|dormir|airbnb|sultanahmet|gratis|gratuito|gratuitos|visitar|turismo|sin\\s*reserva|traslado|traslados|van|metro|havaist|havabus|istanbulkart|mezquita|bazar|que\\s*hacer|que\\s*ver|presupuesto)',
       answer:
         '### Aeropuertos en Estambul (`SAW` vs. `IST`)\n\n' +
         '> ⚠️ **¡Ojo! Son dos aeropuertos distintos en lados opuestos de la ciudad.**\n\n' +
@@ -1033,6 +1089,25 @@ export const QUICK_CARDS = {
         '- **Emergencias en India:** **`112`**.'
     },
     {
+      id: 'turismo_traslados_europa',
+      pattern: '(chofix|terravision|havaist|havabus|istanbulkart|rodalies|leonardo\\s*express|fl1|van\\s*privada|furgoneta|traslado|traslados|gratis|gratuito|gratuitos|sin\\s*reserva|que\\s*hacer|que\\s*ver|visitar|turismo|paseo|mezquita|bazar|bunkers|montjuic|trevi|navona|panteon|borghese|presupuesto\\s*diario|meridiana)',
+      excludePattern: '(ahmedabad|madhur|milan|maninagar|prithvi|india)',
+      answer:
+        '### Turismo Gratuito y Traslados para 6 Personas (Barcelona · Estambul · Roma)\n\n' +
+        '**🇪🇸 Barcelona (`BCN` → Av. Meridiana 97):**\n' +
+        '- **Traslado (6 pax):** **Furgoneta Chofix** **39 €/trayecto** (78 € i/v, hasta 8 plazas, recomendada) · Rodalies R2 Nord **5–6 €/pax** hasta *El Clot-Aragó* · Metro L9 Sud **5,50 €/pax** · 2 taxis **80–110 €**.\n' +
+        '- **Gratis sin reserva:** Barri Gòtic y El Born, La Rambla y Boqueria (lun–sáb), Bunkers del Carmel, Montjuïc, La Virreina, Santa Maria del Mar y Catedral (horario culto), Museu Marítim (dom. desde 15:00).\n' +
+        '- **Presupuesto ref.:** 55–90 €/persona/día.\n\n' +
+        '**🇹🇷 Estambul (`SAW` llegada / `IST` salida → Sultanahmet):**\n' +
+        '- **Traslado (6 pax):** **Van privada** **45–65 €/trayecto** (recomendada con maletas) · Metro M4 (`SAW`) / M11 (`IST`) **1–1,50 €/pax** con *Istanbulkart* · Bus Havabus/Havaist **5–7 €/pax** · Uber/BiTaksi Vito **35–55 €**.\n' +
+        '- **Gratis sin reserva:** Mezquita Azul (vestimenta modesta, cierra en rezos), Süleymaniye, Gran Bazar (cierra dom.) y Bazar Egipcio, Balat y Fener, Parque Gülhane, Colina Pierre Loti, Ortaköy y SALT Galata *(Santa Sofía cuesta 25 €)*.\n' +
+        '- **Presupuesto ref.:** 30–50 €/persona/día.\n\n' +
+        '**🇮🇹 Roma (`FCO` → Centro / Alojamiento):**\n' +
+        '- **Traslado (6 pax):** **Van privada** **65–85 €/trayecto** (más barata que Leonardo Express 14 €/pax = 84 € y que 2 taxis = 110 €) · Bus Terravision/SIT/TAM **6–7 €/pax** a Termini · Tren FL1 **8 €/pax**.\n' +
+        '- **Gratis sin reserva:** Fontana di Trevi, Piazza Navona, Piazza di Spagna, Basílica de San Pedro, Vittoriano, iglesias con Caravaggio y Miguel Ángel (*San Luigi dei Francesi*, *Santa Maria del Popolo*, *San Pietro in Vincoli*), Villa Borghese, Jardín de los Naranjos y Museo Barracco *(Panteón cuesta 5 €)*.\n' +
+        '- **Presupuesto ref.:** 55–95 €/persona/día.'
+    },
+    {
       id: 'clima',
       pattern: '(clima|tiempo|temperatura|temperaturas|pronostico|lluvia|llueve|frio|calor|abrigo|chaqueta|paraguas|ropa|empacar|vestir|vestuario)',
       excludePattern: '(traje|sastre|paleta|colores)',
@@ -1106,6 +1181,14 @@ export function buildFollowUpSuggestions(question = '', answer = '') {
       ]
     },
     {
+      match: /(chofix|terravision|havaist|havabus|istanbulkart|rodalies|traslado|van|gratis|gratuito|turismo|mezquita|bazar|bunkers|trevi|presupuesto|meridiana)/,
+      suggestions: [
+        '¿Cuánto cuesta la furgoneta Chofix desde BCN a Av. Meridiana 97?',
+        '¿Qué traslados convienen para 6 personas en Estambul y Roma?',
+        '¿Qué lugares gratuitos sin reserva podemos visitar en Roma y Estambul?'
+      ]
+    },
+    {
       match: /(clima|tiempo|temperatura|pronostico|lluvia|frio|calor|ropa|abrigo|chaqueta|empacar)/,
       suggestions: [
         '¿Qué equipaje y medidas podemos llevar a la ida y a la vuelta?',
@@ -1153,18 +1236,19 @@ const SYNONYM_GROUPS = [
   ['vacuna', 'vacunas', 'fiebre', 'amarilla', 'salud', 'seguro', 'bogota', 'sarampion', 'cesfam', 'embajada'],
   ['entel', 'roaming', 'esim', 'chip', 'internet', 'celular', 'iphone', 'airalo', 'holafly', 'whatsapp', 'telefono', 'contacto', 'contactos'],
   ['trabajo', 'remoto', 'thomson', 'reuters', 'libre', 'libres', 'horas', 'enzo'],
-  ['clima', 'tiempo', 'temperatura', 'pronostico', 'lluvia', 'frio', 'calor', 'abrigo', 'chaqueta', 'ropa', 'empacar']
+  ['clima', 'tiempo', 'temperatura', 'pronostico', 'lluvia', 'frio', 'calor', 'abrigo', 'chaqueta', 'ropa', 'empacar'],
+  ['turismo', 'gratis', 'gratuito', 'gratuitos', 'traslado', 'traslados', 'van', 'furgoneta', 'chofix', 'terravision', 'havaist', 'havabus', 'istanbulkart', 'rodalies', 'metro', 'taxi', 'mezquita', 'bazar', 'bunkers', 'trevi', 'presupuesto', 'meridiana']
 ];
 
 export function buildLocalFallbackAnswer(question, customBanner = null) {
-  const doc = getMasterDocument();
+  const combinedDoc = getOfflineMasterDocument();
   const normalized = question
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-  const sections = doc.split(/\n(?=## \d+\.)/).slice(1);
-  // Omitir sección final de prompt interno
+  const sections = combinedDoc.split(/\n(?=## \d+\.)/).slice(1);
+  // Omitir sección final de prompt interno si existiera
   const searchable = sections.filter((s) => !/^## \d+\.\s*Prompt de Sistema/i.test(s));
 
   const stopWords = new Set([
