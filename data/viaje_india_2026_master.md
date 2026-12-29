@@ -127,9 +127,14 @@ Todos los **6 pasajeros** viajan bajo el mismo código de reserva **`B8DPW7`**, 
   * *Traslados aeropuertos:* El 31 dic aterrizan en **Sabiha Gökçen (`SAW`, lado asiático)** a las 18:20 → cruzar hacia Sultanahmet (lado europeo). El 4 ene salen desde **Istanbul Airport (`IST`, lado europeo)** a las 14:05.
 * **Datos pendientes de esta reserva:** `[Completar: código de confirmación Airbnb / dirección exacta de calle / teléfono anfitrión / check-in y check-out]`.
 
+### Barcelona, España (noche del 30 al 31 de diciembre de 2026) — Dirección confirmada
+
+* **Dirección:** **`Avinguda Meridiana, 97, Sant Martí, 08026 Barcelona, España`** ([Ver en Google Maps](https://maps.google.com/maps?q=Avinguda+Meridiana+97,+08026+Barcelona,+Spain)) — a 230 m (3 min caminando) de la estación de tren **Barcelona-El Clot (El Clot-Aragó)**.
+* **Traslado desde/hacia aeropuerto `BCN` (6 pax):** Tren **Rodalies R2 Nord + 2 abonos T-Familiar** (`~24 €` ida y vuelta total, sobran 4 viajes) o **Van privada Chofix** (`39 €`/trayecto = `78 €` i/v). Vuelta 31 dic a `T2C` (Pegasus `PC1092` 12:45): trenes `09:26` o `09:56` desde El Clot llegan directo a T2.
+* **Datos pendientes de esta reserva:** `[Completar: Nombre alojamiento / código de reserva / check-in]`.
+
 ### Alojamientos pendientes de agregar al repositorio
 
-* **Barcelona (noche del 30 al 31 de diciembre de 2026):** `[Completar: Nombre hotel / dirección / código de reserva / check-in]`
 * **Barcelona vuelta (noche del 19 al 20 de enero de 2027):** `[Completar: Nombre hotel / dirección / código de reserva / check-in]`
 
 ## 5. Agenda del Matrimonio (Manny & Blue — 7 al 10 de enero de 2027)
@@ -279,7 +284,7 @@ El viaje cruza **dos climas muy distintos**: invierno mediterráneo/húmedo en E
 
 Solo quedan estos 4 puntos por completar:
 
-1. **Hoteles de Barcelona** (30–31 dic y 19–20 ene: nombre, dirección, reserva) y **datos exactos del Airbnb de Estambul** (31 dic–4 ene en Sultanahmet: ya tenemos el enlace `airbnb.cl/rooms/1029771`, falta código de confirmación, dirección exacta y horarios de check-in/out).
+1. **Alojamiento Barcelona vuelta** (19–20 ene), **código/check-in de Barcelona ida** (ya tenemos dirección `Avinguda Meridiana, 97`) y **datos exactos del Airbnb de Estambul** (31 dic–4 ene en Sultanahmet: ya tenemos el enlace `airbnb.cl/rooms/1029771`, falta código de confirmación, dirección exacta y horarios de check-in/out).
 2. **Seguro médico de viaje:** aseguradora, número de póliza y teléfono/WhatsApp de asistencia internacional 24/7.
 3. **PNR familiar de Pegasus (`PC1092`):** verificar el código de reserva propio de la familia (el capturado `2JEYCA` corresponde al ticket de Claudio) y confirmar que también muestre tarifa `BNDL` (20 kg).
 4. **Confirmación del lugar del Mehndi (7 ene), horarios finales del matrimonio** *(8 y 9 ene ya confirmados en Madhur Milan Party Plot)* y **e-Visas de Claudio y Rocío** si confirman viaje a India.

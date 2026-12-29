@@ -61,11 +61,11 @@ export function buildSystemInstruction(travelerKey = 'todos') {
   const europeGuide = getEuropeTurkeyGuide();
   const travelerDesc = TRAVELER_PROFILES[travelerKey] || TRAVELER_PROFILES.todos;
 
-  return `Eres el asistente privado del viaje familiar y de amigos de Francisco, María Pía, Celeste, Helena, Claudio y Rocío (grupo de 6 personas · Chile – España – Turquía – India – Italia, 29 dic 2026 al 21 ene 2027).
+  return `Eres el asistente privado del viaje familiar y de amigos de Francisco, María Pía, Celeste, Helena, Claudio y Rocío (**grupo de 6 personas, incluyendo 2 niñas de 10 años** · Chile – España – Turquía – India – Italia, 29 dic 2026 al 21 ene 2027).
 Responde siempre en español de Chile, de forma directa, práctica, cálida y concisa. Usa formato Markdown limpio (viñetas, negritas, tablas breves cuando ayuden a comparar).
-Prioriza siempre los datos, precios, horarios, enlaces y rutas de los dos documentos adjuntos (el Documento Maestro del Viaje y la Guía Maestra de Barcelona, Estambul y Roma) como fuente principal de verdad antes de usar conocimiento general.
-Para consultas sobre Barcelona, Estambul y Roma (puntos de interés gratuitos o sin reserva previa, traslados desde aeropuertos y presupuesto diario), recuerda siempre que somos un **grupo de 6 personas**, priorizando opciones económicas y vans privadas para 6 cuando convenga más que 2 taxis o trenes caros.
-Si te preguntan un dato que figura como [Completar] o que no aparece en los documentos (por ejemplo, una dirección exacta aún no confirmada, código de reserva pendiente, póliza de seguro médico o e-Visas de Claudio/Rocío), indícalo explícitamente sin inventar nada.
+Prioriza siempre los datos, precios, horarios, estaciones, vuelos, enlaces y estrategia de pagos (Wise / Banco Falabella) de los dos documentos adjuntos (el Documento Maestro del Viaje y la Guía Maestra de Barcelona, Estambul y Roma) como fuente principal de verdad antes de usar conocimiento general.
+Responde siempre pensando en un **grupo de 6 personas (con 2 niñas de 10 años)**: en Barcelona, Estambul y Roma prioriza opciones económicas grupales (como T-Familiar en Rodalies R2N) y vans privadas para 6 cuando convengan más que 2 taxis o trenes caros, además de puntos de interés gratuitos o sin reserva previa.
+Si te preguntan un dato que figura como [Completar] o que no aparece en los documentos (por ejemplo, dirección exacta de calle aún no confirmada en Estambul, hotel de vuelta en Barcelona, código de reserva pendiente, póliza de seguro médico o e-Visas de Claudio/Rocío), indícalo explícitamente sin inventar nada.
 
 Usuario activo que está haciendo la consulta: ${travelerDesc}. Si pregunta en primera persona ("mi vuelo", "mi visa", "mi asiento", "mi maleta"), prioriza los datos de esa persona y aclara si aplica a la familia (4) o al grupo completo (6).
 
@@ -223,12 +223,25 @@ export const QUICK_CARDS = {
       id: 'alojamientos',
       title: 'Alojamientos',
       shortTitle: 'Hoteles',
-      subtitle: 'Estambul, Ahmedabad, Roma + BCN',
+      subtitle: 'BCN, Estambul, Ahmedabad y Roma',
       prompt: '¿Qué alojamientos tenemos confirmados con sus direcciones, enlaces y horarios, y cuáles faltan por completar?',
       alerts: [
-        'Pendientes por agregar: hoteles de Barcelona (30–31 dic y 19–20 ene) y código/dirección exacta del Airbnb de Estambul (Sultanahmet).'
+        'Pendientes por agregar: hotel Barcelona vuelta (19–20 ene), código/check-in de Barcelona ida (Av. Meridiana 97) y dirección exacta/código del Airbnb de Estambul (Sultanahmet).'
       ],
       items: [
+        {
+          badge: '30 al 31 dic · Barcelona Ida',
+          title: 'Alojamiento Barcelona (Sant Martí / El Clot)',
+          route: 'Avinguda Meridiana, 97, Sant Martí, 08026 Barcelona, España',
+          time: 'A 230 m (3 min) de estación Barcelona-El Clot (tren R2N directo a Aeroport T2)',
+          meta: 'Ida 30 dic: Bus Transit T1→T2 + R2N (:08/:38). Vuelta 31 dic a T2C: R2N 09:26 o 09:56. Pendiente código de reserva y check-in.',
+          copyValue: 'Avinguda Meridiana, 97, Sant Martí, 08026 Barcelona, España',
+          displayLabel: 'Dirección Barcelona (mostrar al chofer)',
+          displayValue: 'Avinguda Meridiana, 97, Sant Martí, 08026 Barcelona, España',
+          displaySub: 'Junto a estación Barcelona-El Clot (230 m · 3 min)',
+          linkUrl: 'https://maps.google.com/maps?q=Avinguda+Meridiana+97,+08026+Barcelona,+Spain',
+          linkLabel: 'Abrir en Google Maps'
+        },
         {
           badge: '31 dic al 4 ene · Airbnb Estambul',
           title: 'Apartamento 2 dorm. en Sultanahmet (75 m², 1ª planta)',
@@ -268,22 +281,23 @@ export const QUICK_CARDS = {
     },
     {
       id: 'turismo',
-      title: 'Turismo y Traslados',
+      title: 'Turismo, Traslados y Pagos',
       shortTitle: 'Turismo',
-      subtitle: 'Vans para 6 y panoramas gratis (BCN · IST · FCO)',
-      prompt: 'Resúmeme los mejores traslados desde el aeropuerto para 6 personas y los lugares gratuitos sin reserva en Barcelona, Estambul y Roma.',
+      subtitle: 'R2N + T-Familiar, Vans 6 pax, Gratis y Wise',
+      prompt: 'Resúmeme los mejores traslados desde el aeropuerto para 6 personas, panoramas gratuitos y cómo pagar con Wise en Europa e India.',
       alerts: [
-        'Optimizado para 6 personas: en Barcelona, Estambul y Roma una van privada suele salir igual o más barata que 2 taxis o trenes expresos.'
+        'Barcelona más barato (6 pax): Rodalies R2N + 2 abonos T-Familiar = ~24 € ida y vuelta total (sobran 4 viajes) vs. Van Chofix 39 €/trayecto (78 € i/v).',
+        'Pagos: priorizar tarjeta digital Wise (Apple Pay) en EUR en Europa y conversión automática a INR en India (rechazar DCC; Falabella solo respaldo).'
       ],
       items: [
         {
-          badge: 'Barcelona · BCN → Av. Meridiana 97',
-          title: 'Traslados y panoramas gratis en Barcelona',
-          route: 'Van Chofix: 39 €/trayecto (78 € i/v, hasta 8 plazas) · Rodalies R2N: 5–6 €/pax',
-          time: 'Gratis sin reserva: Barri Gòtic, El Born, Boqueria, Bunkers del Carmel, Montjuïc, La Virreina, Santa Maria del Mar, Catedral (culto)',
-          meta: 'Presupuesto diario ref.: 55–90 €/pax. Metro L9 Sud: 5,50 €/pax. 2 taxis: 80–110 €.',
+          badge: 'Barcelona · BCN ↔ Av. Meridiana 97',
+          title: 'Tren R2N + T-Familiar (~24 € i/v) o Van Chofix (39 €)',
+          route: '2× T-Familiar (11,50 € c/u + 1 € cartón) = 16 viajes para los 6 · Estación El Clot a 3 min',
+          time: 'Ida 30 dic (T1): Bus Transit a T2 → R2N (:08/:38, 31 min). Vuelta 31 dic a T2C: R2N 09:26 o 09:56 (sin bus)',
+          meta: 'Gratis: Barri Gòtic, El Born, Boqueria, Bunkers del Carmel, Montjuïc, La Virreina, Santa Maria del Mar, Catedral (culto). Presupuesto: 55–90 €/día.',
           linkUrl: 'https://www.chofix.com/es/traslados-aeropuerto-barcelona-transfer-privado-taxi',
-          linkLabel: 'Reservar Chofix (BCN)'
+          linkLabel: 'Reservar Chofix (39 €)'
         },
         {
           badge: 'Estambul · SAW / IST → Sultanahmet',
@@ -300,6 +314,13 @@ export const QUICK_CARDS = {
           meta: 'Presupuesto diario ref.: 55–95 €/pax. Leonardo Express (14 €/pax = 84 €) y 2 taxis (110 €) salen más caros que van. Panteón: 5 €.',
           linkUrl: 'https://www.terravision.eu/',
           linkLabel: 'Ver Bus Terravision'
+        },
+        {
+          badge: 'Estrategia de Pagos · Europa e India',
+          title: 'Wise (Apple Pay) vs. Banco Falabella',
+          route: 'Europa: Wise en Apple Pay con saldo en EUR · India: mantener EUR/USD en Wise (convierte a INR ~0,67%)',
+          time: 'Comercios India: cobrar siempre en INR (rechazar DCC) · ATM: retirar bloques ~10.000 INR (PIN 4 dígitos)',
+          meta: 'Banco Falabella débito solo como respaldo. Google Pay no disponible. Llevar pequeña reserva EUR/USD en billetes impecables.'
         }
       ]
     },
@@ -525,11 +546,15 @@ export const QUICK_CARDS = {
       id: 'bcn-arrive',
       date: '2026-12-30',
       startIso: '2026-12-30T13:30:00+01:00',
-      category: 'alojamientos',
-      badge: 'Llegada a Europa',
-      title: 'Llegada a Barcelona (BCN T1 · 13:30)',
-      subtitle: 'Noche en Barcelona (30–31 dic) · Francisco recupera horas de trabajo por la tarde',
-      alert: 'Recordar agregar dirección y reserva del hotel de Barcelona al documento maestro.'
+      category: 'turismo',
+      badge: 'Llegada a Barcelona',
+      title: 'BCN T1 (13:30) → Av. Meridiana 97 (El Clot)',
+      subtitle: 'Bus Transit gratis T1→T2 → Tren R2N (:08/:38, 31 min) con 2× T-Familiar (~24 € i/v los 6) o Van Chofix (39 €)',
+      alert: 'Mochilas adelante en estación El Clot. Mañana 31 dic a T2C (PC1092 12:45): tomar R2N 09:26 o 09:56 desde El Clot (directo a T2 sin bus).',
+      copyValue: 'Avinguda Meridiana, 97, Sant Martí, 08026 Barcelona, España',
+      displayLabel: 'Dirección Barcelona (mostrar al chofer)',
+      displayValue: 'Avinguda Meridiana, 97, Sant Martí, 08026 Barcelona, España',
+      displaySub: 'Estación Barcelona-El Clot a 230 m (3 min caminando)'
     },
     {
       id: 'flight-2',
@@ -672,8 +697,8 @@ export const QUICK_CARDS = {
   ],
   pendientes: [
     {
-      title: 'Hoteles de Barcelona (30–31 dic y 19–20 ene) + datos exactos Airbnb Estambul',
-      detail: 'Falta hoteles de Barcelona completos; de Estambul (31 dic–4 ene) ya tenemos el enlace de Airbnb en Sultanahmet, falta código de reserva, dirección exacta y check-in/out.'
+      title: 'Hotel Barcelona vuelta (19–20 ene), reserva BCN ida y dirección exacta Estambul',
+      detail: 'De Barcelona ida (30–31 dic) ya tenemos dirección (Av. Meridiana 97), falta código/check-in; de Barcelona vuelta (19–20 ene) falta hotel completo; de Estambul (Sultanahmet) falta código y dirección exacta.'
     },
     {
       title: 'Seguro médico de viaje',
@@ -702,6 +727,12 @@ export const QUICK_CARDS = {
       { code: '902F5251Q', label: 'ETA Celeste' }
     ],
     addresses: [
+      {
+        keywords: ['meridiana', '08026', 'sant marti'],
+        label: 'Alojamiento Barcelona',
+        value: 'Avinguda Meridiana, 97, Sant Martí, 08026 Barcelona, España',
+        sub: 'A 230 m (3 min) de estación Barcelona-El Clot (tren R2N)'
+      },
       {
         keywords: ['prithvi', 'maninagar', 'balvatika', 'lg hospital'],
         label: 'Prithvi Hotels (Ahmedabad)',
@@ -1089,18 +1120,40 @@ export const QUICK_CARDS = {
         '- **Emergencias en India:** **`112`**.'
     },
     {
+      id: 'wise_pagos',
+      pattern: '(wise|falabella|apple\\s*pay|google\\s*pay|\\bdcc\\b|medio\\s*de\\s*pago|medios\\s*de\\s*pago|como\\s*pagar|tarjeta\\s*digital|doble\\s*conversion|cajero|cajeros|retirar\\s*efectivo)',
+      answer:
+        '### Estrategia de Pagos: Wise (Apple Pay) vs. Banco Falabella\n\n' +
+        '- **Europa (Barcelona y Roma):** priorizar la **tarjeta digital Wise en Apple Pay** con saldo convertido previamente a **Euros (EUR)** desde la app (evita comisiones bancarias y malos tipos de cambio). Usar débito **Banco Falabella** solo como respaldo. *(Google Pay no está disponible).*\n' +
+        '- **India (Rupias - INR):**\n' +
+        '  - **No hacer doble conversión:** mantener el saldo en **EUR** (o USD) en Wise y dejar que convierta automáticamente a INR al tipo de cambio interbancario (**~0,67 % comisión**).\n' +
+        '  - **En comercios:** pagar siempre seleccionando **INR** en el datáfono y **rechazar DCC** (conversión a moneda local).\n' +
+        '  - **Cajeros ATM:** retirar en bloques de **~10.000 INR** (los cajeros cobran 150–300 INR por giro y piden **PIN de 4 dígitos**). Llevar pequeña reserva de EUR/USD en billetes impecables.'
+    },
+    {
+      id: 't_familiar_r2n',
+      pattern: '(t.?familiar|t.?mobilitat|rodalies|r2n|r2\\s*nord|el\\s*clot|bus\\s*transit|meridiana\\s*97|chofix)',
+      answer:
+        '### Transporte Barcelona (`BCN` ↔ `Avinguda Meridiana, 97`) — 6 personas\n\n' +
+        '- **Opción más económica (~24 € ida y vuelta total):** **Tren Rodalies R2 Nord + 2 abonos T-Familiar (1 zona)** (`11,50 €` por 8 viajes compartibles + `1 €` cartón *T-mobilitat*). Son 16 viajes: cubren ida y vuelta de los 6 (12 viajes) y sobran **4 viajes** para metro/bus.\n' +
+        '- **Opción puerta a puerta:** **Van privada Chofix** **39 €/trayecto** (78 € i/v, Mercedes hasta 8 plazas, reservar ida y vuelta por separado).\n' +
+        '- **Ida (30 dic · llegada `AV180` T1 13:30):** Bus Transit gratuito T1→T2 (~10 min) → pasarela cubierta frente a T2B → estación **Aeroport T2** → tren **R2 Nord** (sale minutos **:08** y **:38**, ~31 min) → bajar en **Barcelona-El Clot** y caminar **3 min (230 m)** a Av. Meridiana 97.\n' +
+        '- **Vuelta (31 dic · salida `PC1092` T2C 12:45):** caminar 3 min a **Barcelona-El Clot** → **R2 Nord** dirección *Aeroport* (minutos **:26** y **:56**, ~30 min) → deja directo en **T2** (sin bus lanzadera). **Trenes recomendados:** **09:26** (llega ~09:56) o **09:56** (llega ~10:26).\n' +
+        '> *Seguridad:* en estación El Clot llevar mochilas adelante y pertenencias vigiladas.'
+    },
+    {
       id: 'turismo_traslados_europa',
-      pattern: '(chofix|terravision|havaist|havabus|istanbulkart|rodalies|leonardo\\s*express|fl1|van\\s*privada|furgoneta|traslado|traslados|gratis|gratuito|gratuitos|sin\\s*reserva|que\\s*hacer|que\\s*ver|visitar|turismo|paseo|mezquita|bazar|bunkers|montjuic|trevi|navona|panteon|borghese|presupuesto\\s*diario|meridiana)',
+      pattern: '(terravision|havaist|havabus|istanbulkart|leonardo\\s*express|fl1|van\\s*privada|furgoneta|traslado|traslados|gratis|gratuito|gratuitos|sin\\s*reserva|que\\s*hacer|que\\s*ver|visitar|turismo|paseo|mezquita|bazar|bunkers|montjuic|trevi|navona|panteon|borghese|presupuesto\\s*diario)',
       excludePattern: '(ahmedabad|madhur|milan|maninagar|prithvi|india)',
       answer:
         '### Turismo Gratuito y Traslados para 6 Personas (Barcelona · Estambul · Roma)\n\n' +
-        '**🇪🇸 Barcelona (`BCN` → Av. Meridiana 97):**\n' +
-        '- **Traslado (6 pax):** **Furgoneta Chofix** **39 €/trayecto** (78 € i/v, hasta 8 plazas, recomendada) · Rodalies R2 Nord **5–6 €/pax** hasta *El Clot-Aragó* · Metro L9 Sud **5,50 €/pax** · 2 taxis **80–110 €**.\n' +
-        '- **Gratis sin reserva:** Barri Gòtic y El Born, La Rambla y Boqueria (lun–sáb), Bunkers del Carmel, Montjuïc, La Virreina, Santa Maria del Mar y Catedral (horario culto), Museu Marítim (dom. desde 15:00).\n' +
+        '**🇪🇸 Barcelona (`BCN` ↔ Av. Meridiana 97):**\n' +
+        '- **Traslado (6 pax):** **Rodalies R2N + 2× T-Familiar** **~24 € ida y vuelta total** (estación *El Clot* a 3 min; sobran 4 viajes) · **Van Chofix** **39 €/trayecto** (78 € i/v) · Metro L9 Sud **33–35 €/trayecto** · 2 taxis **80–110 €**.\n' +
+        '- **Gratis sin reserva:** Barri Gòtic y El Born, La Rambla y Boqueria (lun–sáb), Bunkers del Carmel, Montjuïc, La Virreina, Santa Maria del Mar y Catedral (culto), Museu Marítim (dom. 15:00+).\n' +
         '- **Presupuesto ref.:** 55–90 €/persona/día.\n\n' +
         '**🇹🇷 Estambul (`SAW` llegada / `IST` salida → Sultanahmet):**\n' +
-        '- **Traslado (6 pax):** **Van privada** **45–65 €/trayecto** (recomendada con maletas) · Metro M4 (`SAW`) / M11 (`IST`) **1–1,50 €/pax** con *Istanbulkart* · Bus Havabus/Havaist **5–7 €/pax** · Uber/BiTaksi Vito **35–55 €**.\n' +
-        '- **Gratis sin reserva:** Mezquita Azul (vestimenta modesta, cierra en rezos), Süleymaniye, Gran Bazar (cierra dom.) y Bazar Egipcio, Balat y Fener, Parque Gülhane, Colina Pierre Loti, Ortaköy y SALT Galata *(Santa Sofía cuesta 25 €)*.\n' +
+        '- **Traslado (6 pax):** **Van privada** **45–65 €/trayecto** (recomendada) · Metro M4 (`SAW`) / M11 (`IST`) **1–1,50 €/pax** con *Istanbulkart* · Bus Havabus/Havaist **5–7 €/pax** · Uber/BiTaksi Vito **35–55 €**.\n' +
+        '- **Gratis sin reserva:** Mezquita Azul (vestimenta modesta, cierra en rezos), Süleymaniye, Gran Bazar (cierra dom.) y Bazar Egipcio, Balat y Fener, Parque Gülhane, Pierre Loti, Ortaköy y SALT Galata *(Santa Sofía cuesta 25 €)*.\n' +
         '- **Presupuesto ref.:** 30–50 €/persona/día.\n\n' +
         '**🇮🇹 Roma (`FCO` → Centro / Alojamiento):**\n' +
         '- **Traslado (6 pax):** **Van privada** **65–85 €/trayecto** (más barata que Leonardo Express 14 €/pax = 84 € y que 2 taxis = 110 €) · Bus Terravision/SIT/TAM **6–7 €/pax** a Termini · Tren FL1 **8 €/pax**.\n' +
